@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -110,6 +109,35 @@
             box-shadow: var(--box-shadow);
             margin-top: 20px;
         }
+
+        .file-inline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .file-inline-text {
+            font-size: 0.85rem;
+            color: #666666;
+        }
+
+        .file-inline-btn {
+            display: inline-block;
+            width: auto;
+            padding: 6px 12px;
+            background-color: #ffffff;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+            border-radius: var(--border-radius);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .file-inline-btn:hover {
+            background-color: #eafaf1;
+        }
     </style>
 </head>
 <body>
@@ -141,7 +169,11 @@ Formation à refaire	APIA-5	0202 - Actions suite à accidents/ événements/ sit
 machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
 
                        </textarea>
-                          
+                    <div class="file-inline">
+                        <span class="file-inline-text">ou charger fichier</span>
+                        <label for="data_file" class="file-inline-btn">Charger fichier</label>
+                        <input type="file" id="data_file" accept=".txt,.csv,.tsv,.tab,.json,.md" style="position: absolute; left: -9999px;">
+                    </div>
                 </div>
             
       
@@ -175,6 +207,25 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
             };
             xhr.send();
         }
+
+        const dataFileInput = document.getElementById('data_file');
+        dataFileInput.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                document.getElementById('data').value = event.target.result;
+                dataFileInput.value = '';
+            };
+            reader.onerror = function () {
+                alert('Impossible de lire ce fichier.');
+                dataFileInput.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        });
     </script>
 </body>
 </html>
