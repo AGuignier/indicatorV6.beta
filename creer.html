@@ -119,7 +119,7 @@
 
         <div class="card question-card">
             <h2>Coller votre jeu de données</h2>
-            <form action="mistral2.php" method="post">
+            <form action="traitement.php" method="post">
                 <div class="form-group">
                       <label for="data">donnée :</label>
                        <textarea id="data" name="data" rows="2" >
@@ -165,7 +165,7 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
     <script>
         function afficherResultat() {
             var xhr = new XMLHttpRequest();
-            xhr.open("GET", "mistral2.php", true);
+            xhr.open("GET", "traitement.php", true);
             xhr.onload = function() {
                 if (xhr.status === 200) {
                     document.getElementById("resultat").value = xhr.responseText;

@@ -1,0 +1,360 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/init.php';
+require_once __DIR__ . '/db_connect.php';
+
+function fail(string $message, int $status = 400): void {
+    http_response_code($status);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit($message);
+}
+
+function mistralCall(string $prompt): string {
+    global $apiUrl, $apiKey;
+
+    $payload = [
+        'model' => 'mistral-tiny',
+        'messages' => [
+            ['role' => 'user', 'content' => $prompt],
+        ],
+        'temperature' => 0.1,
+    ];
+
+    $ch = curl_init($apiUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($payload),
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $apiKey,
+        ],
+        CURLOPT_TIMEOUT => 120,
+    ]);
+
+    $response = curl_exec($ch);
+    if ($response === false) {
+        $error = curl_error($ch);
+        curl_close($ch);
+        fail('Erreur lors de l’appel à Mistral : ' . $error, 502);
+    }
+
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    $result = json_decode((string)$response, true);
+    if ($status >= 400 || !is_array($result)) {
+        fail('Réponse Mistral invalide (HTTP ' . $status . ').', 502);
+    }
+
+    return (string)($result['choices'][0]['message']['content'] ?? '');
+}
+
+function columnName(string $header, int $index, array &$used): string {
+    $name = trim($header);
+    $name = strtr($name, [
+        'à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a',
+        'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e',
+        'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
+        'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'ö' => 'o',
+        'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u',
+        'ç' => 'c', 'ñ' => 'n',
+        'À' => 'A', 'Â' => 'A', 'Ä' => 'A', 'É' => 'E', 'È' => 'E', 'Ê' => 'E', 'Ë' => 'E',
+        'Î' => 'I', 'Ï' => 'I', 'Ô' => 'O', 'Ö' => 'O', 'Ù' => 'U', 'Û' => 'U', 'Ü' => 'U',
+        'Ç' => 'C',
+    ]);
+    $name = preg_replace('/[^A-Za-z0-9_]+/', '_', $name);
+    $name = trim((string)$name, '_');
+
+    if ($name === '') {
+        $name = 'col_' . ($index + 1);
+    }
+    if (preg_match('/^[0-9]/', $name)) {
+        $name = 'col_' . $name;
+    }
+
+    $base = $name;
+    $suffix = 2;
+    while (isset($used[strtolower($name)])) {
+        $name = $base . '_' . $suffix;
+        $suffix++;
+    }
+    $used[strtolower($name)] = true;
+
+    return $name;
+}
+
+function quoteIdentifier(string $identifier): string {
+    return '"' . str_replace('"', '""', $identifier) . '"';
+}
+
+function importDataToSqlite(string $raw): array {
+    $firstLine = strtok($raw, "\r\n");
+    if ($firstLine === false) {
+        $firstLine = $raw;
+    }
+
+    $delimiter = "\t";
+    $bestCount = 0;
+    foreach (["\t", ';', ','] as $candidate) {
+        $count = count(str_getcsv($firstLine, $candidate));
+        if ($count > $bestCount) {
+            $bestCount = $count;
+            $delimiter = $candidate;
+        }
+    }
+
+    $stream = fopen('php://temp', 'r+');
+    fwrite($stream, $raw);
+    rewind($stream);
+
+    $headers = fgetcsv($stream, 0, $delimiter);
+    if (!is_array($headers) || count($headers) === 0) {
+        fclose($stream);
+        fail('Impossible de lire les en-têtes des données.');
+    }
+
+    $used = [];
+    $columns = [];
+    foreach ($headers as $index => $header) {
+        $columns[] = columnName((string)$header, $index, $used);
+    }
+
+    $db = new PDO('sqlite::memory:');
+    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+    $columnDefs = array_map(
+        static fn(string $column): string => quoteIdentifier($column) . ' TEXT',
+        $columns
+    );
+    $db->exec('CREATE TABLE donnees (' . implode(', ', $columnDefs) . ')');
+
+    $columnList = implode(', ', array_map('quoteIdentifier', $columns));
+    $placeholders = implode(', ', array_fill(0, count($columns), '?'));
+    $insert = $db->prepare('INSERT INTO donnees (' . $columnList . ') VALUES (' . $placeholders . ')');
+
+    $db->beginTransaction();
+    $rowCount = 0;
+    while (($row = fgetcsv($stream, 0, $delimiter)) !== false) {
+        if (count($row) === 1 && trim((string)$row[0]) === '') {
+            continue;
+        }
+        $row = array_pad($row, count($columns), '');
+        if (count($row) > count($columns)) {
+            $row = array_slice($row, 0, count($columns));
+        }
+        $insert->execute($row);
+        $rowCount++;
+        if ($rowCount >= 100000) {
+            break;
+        }
+    }
+    $db->commit();
+    fclose($stream);
+
+    if ($rowCount === 0) {
+        fail('Aucune ligne de données importée.');
+    }
+
+    $db->exec('PRAGMA query_only = ON');
+
+    return [$db, $columns, $rowCount];
+}
+
+function validateSelectSql(string $sql): string {
+    $sql = trim($sql);
+    $sql = preg_replace('/^```(?:sql)?\s*/i', '', $sql);
+    $sql = preg_replace('/\s*```$/', '', $sql);
+    $sql = trim((string)$sql);
+    $sql = preg_replace('/;+\s*$/', '', (string)$sql);
+
+    if ($sql === '') {
+        fail('La réponse SQL est vide.', 502);
+    }
+    if (strpos($sql, ';') !== false) {
+        fail('Requête refusée : plusieurs instructions SQL détectées.');
+    }
+    if (!preg_match('/^(SELECT|WITH)\b/i', $sql)) {
+        fail('Requête refusée : seul un SELECT SQLite est autorisé.');
+    }
+    if (preg_match('/\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX|REPLACE|TRUNCATE|GRANT|LOAD_EXTENSION)\b/i', $sql)) {
+        fail('Requête refusée : instruction SQL interdite.');
+    }
+    if (strpos($sql, '--') !== false || strpos($sql, '/*') !== false) {
+        fail('Requête refusée : les commentaires SQL sont interdits.');
+    }
+    if (stripos($sql, 'limit') === false) {
+        $sql .= ' LIMIT 500';
+    }
+
+    return $sql;
+}
+
+function rowsToDelimited(array $rows, string $delimiter = "\t"): string {
+    if (count($rows) === 0) {
+        return '';
+    }
+
+    $stream = fopen('php://temp', 'r+');
+    fputcsv($stream, array_keys($rows[0]), $delimiter);
+    foreach ($rows as $row) {
+        fputcsv($stream, array_values($row), $delimiter);
+    }
+    rewind($stream);
+    $content = stream_get_contents($stream);
+    fclose($stream);
+
+    return (string)$content;
+}
+
+function extractHtml(string $text): string {
+    $text = trim($text);
+    if (preg_match('/```(?:html|javascript|js)?\s*(.*?)```/si', $text, $matches)) {
+        return trim($matches[1]);
+    }
+    return $text;
+}
+
+[$db, $columns, $rowCount] = importDataToSqlite($donnees);
+
+$sample = $db->query('SELECT * FROM donnees LIMIT 3')->fetchAll(PDO::FETCH_ASSOC);
+$columnListForPrompt = implode(', ', array_map(
+    static fn(string $column): string => $column . ' TEXT',
+    $columns
+));
+
+$sqlPrompt = "Tu génères une seule requête SQL SQLite SELECT en lecture seule.\n"
+    . "Table unique : donnees\n"
+    . "Colonnes : " . $columnListForPrompt . "\n"
+    . "Exemples de lignes (JSON) : " . json_encode($sample, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n"
+    . "Demande utilisateur : " . $question . "\n"
+    . "Réponds uniquement avec le SELECT SQL, sans markdown, sans commentaire, sans point-virgule final. "
+    . "Utilise uniquement la table donnees et ses colonnes. Pour un comptage, utilise COUNT(*) avec GROUP BY. "
+    . "N'utilise aucune autre table.";
+
+$sql = validateSelectSql(mistralCall($sqlPrompt));
+
+try {
+    $rows = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    fail('La requête SQL générée a échoué : ' . $e->getMessage(), 422);
+}
+
+if (count($rows) === 0) {
+    fail('La requête SQL ne retourne aucune valeur.', 422);
+}
+
+$valeursJson = json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+if ($valeursJson === false) {
+    fail("Impossible d'encoder les valeurs en JSON.", 500);
+}
+$valuesTsv = rowsToDelimited($rows, "\t");
+
+try {
+    $pdo = new PDO(
+        "mysql:host=$servername;dbname=$dbname;charset=utf8mb4",
+        $username,
+        $password,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]
+    );
+    $graphColumns = $pdo->query('SHOW COLUMNS FROM graphes')->fetchAll(PDO::FETCH_COLUMN);
+} catch (PDOException $e) {
+    fail('Base MySQL inaccessible ou table graphes absente.', 500);
+}
+
+foreach (['requete', 'valeurs'] as $requiredColumn) {
+    if (!in_array($requiredColumn, $graphColumns, true)) {
+        fail("Colonne graphes.$requiredColumn manquante. Exécute d'abord sql/add_graphes_requete_valeurs.sql.", 500);
+    }
+}
+
+try {
+    $pdo->beginTransaction();
+
+    $insertData = [
+        'titre' => 'nouveau graphe',
+        'description' => $question,
+        'type_graphe' => 'auto',
+    ];
+    if (in_array('question', $graphColumns, true)) {
+        $insertData['question'] = $question;
+    }
+
+    $insertColumns = array_keys($insertData);
+    $insertPlaceholders = array_map(
+        static fn(string $column): string => ':' . $column,
+        $insertColumns
+    );
+    $insertStmt = $pdo->prepare(
+        'INSERT INTO graphes (' . implode(', ', $insertColumns) . ') VALUES (' . implode(', ', $insertPlaceholders) . ')'
+    );
+    $insertStmt->execute($insertData);
+
+    $idGraphe = (int)$pdo->lastInsertId();
+    $titre = 'graphe_' . $idGraphe;
+
+    $updateStmt = $pdo->prepare(
+        'UPDATE graphes SET titre = :titre, requete = :requete, valeurs = :valeurs WHERE id = :id'
+    );
+    $updateStmt->execute([
+        ':titre' => $titre,
+        ':requete' => $sql,
+        ':valeurs' => $valeursJson,
+        ':id' => $idGraphe,
+    ]);
+
+    $pdo->commit();
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    fail('Erreur lors du stockage du graphe : ' . $e->getMessage(), 500);
+}
+
+$_SESSION['dernier_graphe'] = [
+    'id' => $idGraphe,
+    'titre' => $titre,
+    'question' => $question,
+    'donnees' => $donnees,
+    'requete' => $sql,
+    'valeurs' => $valeursJson,
+];
+
+$graphPrompt = "La requête SQL a déjà été exécutée sur les données. Ne refais aucun calcul et n'invente aucune valeur.\n"
+    . "Demande initiale : " . $question . "\n"
+    . "Requête déjà exécutée : " . $sql . "\n"
+    . "Valeurs résultantes (TSV, première ligne = colonnes) :\n" . $valuesTsv . "\n"
+    . "Produis uniquement une page HTML + JavaScript autonome qui affiche le graphe demandé à partir de ces valeurs. "
+    . "Pas de markdown, pas d'explication, pas de nouvelle requête SQL.";
+
+$graphHtml = extractHtml(mistralCall($graphPrompt));
+if ($graphHtml === '') {
+    fail('Mistral n’a retourné aucun HTML de graphe.', 502);
+}
+
+header('Content-Type: text/html; charset=utf-8');
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?></title>
+</head>
+<body>
+    <div style="padding: 12px 16px; background: #ffffff; border-bottom: 1px solid #dddddd; font-family: Arial, sans-serif;">
+        <strong><?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?></strong>
+        &nbsp;—&nbsp;
+        <a href="creer.html">Retour</a>
+        &nbsp;|&nbsp;
+        <a href="mesgraphes.php">Mes graphes</a>
+    </div>
+    <?= $graphHtml ?>
+</body>
+</html>
