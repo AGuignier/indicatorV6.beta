@@ -18,7 +18,7 @@
        <div class="header">
     <h1>Mes graphes</h1>
     <div>
-        <button class="btn" id="createGraphBtn" onclick="window.open('creer.html')">
+        <button class="btn" id="createGraphBtn" onclick="window.location.href='creer.php?mode=creation'">
             <i class="fas fa-plus"></i> Ajouter un graphe
         </button>
         <button class="btn" onclick="creerDossier()">
