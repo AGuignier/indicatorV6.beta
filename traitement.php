@@ -3,10 +3,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/init.php';
-require_once __DIR__ . '/db_connect.php';
-require_once __DIR__ . '/storage.php';
-
 $currentUserId = (int)($_SESSION['user_id'] ?? 0);
 if ($currentUserId <= 0) {
     header('Location: login.html');
@@ -22,6 +18,10 @@ if ($progressStream) {
         ob_end_flush();
     }
 }
+
+require_once __DIR__ . '/init.php';
+require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/storage.php';
 
 function emitEvent(string $type, array $data = []): void {
     global $progressStream;
