@@ -411,6 +411,14 @@ ob_start();
         .topbar button, .topbar a.btnblue { padding: 8px 14px; background: #007bff; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 14px; }
         .topbar .secondary { background: #6c757d; }
         #graph-container table { display: none !important; }
+        #graph-container { max-width: 80vw; max-height: 80vh; margin: 16px auto; overflow: auto; }
+        #graph-container canvas, #graph-container svg, #graph-container img, #graph-container > div {
+            max-width: 80vw !important;
+            max-height: 80vh !important;
+            width: auto !important;
+            height: auto !important;
+            object-fit: contain;
+        }
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); align-items: center; justify-content: center; z-index: 9999; }
         .modal.show { display: flex; }
         .modal-card { background: #ffffff; padding: 20px; border-radius: 10px; width: 360px; font-family: Arial, sans-serif; }
@@ -520,7 +528,7 @@ if ($userId > 0) {
     try {
         $dir = graphStorageDir($userId, (int)$idGraphe);
         file_put_contents($dir . '/donnees.csv', $donnees);
-        $savedHtml = "<!DOCTYPE html><html lang='fr'><head><meta charset='UTF-8'><style>table{display:none !important}</style></head><body>" . $graphHtml . "</body></html>";
+        $savedHtml = "<!DOCTYPE html><html lang='fr'><head><meta charset='UTF-8'><style>table{display:none !important} body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;} canvas,svg,img,body>div{max-width:80vw !important;max-height:80vh !important;width:auto !important;height:auto !important;object-fit:contain;}</style></head><body>" . $graphHtml . "</body></html>";
         file_put_contents($dir . '/graphe.html', $savedHtml);
 
         $graphColumns = $pdo->query('SHOW COLUMNS FROM graphes')->fetchAll(PDO::FETCH_COLUMN);
