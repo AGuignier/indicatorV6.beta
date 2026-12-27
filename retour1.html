@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chart.js Sector Chart Example</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<canvas id="myChart"></canvas>
+<script>
+const data = {
+labels: ['Action 1', 'Action 2', 'Action 22', 'Action 34', 'Action correctif 23', 'Action NC', 'Action NC1', 'Action suite à NC', 'Action suite revue de processus', 'Action suite NC terminé', 'Actkon mise à la terre equipement 1', 'Controle températures entrepot', 'ecart 1', 'Formation à refaire', 'machine de cerclage', 'Mise en conformité', 'NC 1', 'observation 1', 'Réparation à faire', 'Sensibilisation chute de hautre 2025', 'sol et plateforme', 'Tache 1', 'Tache 2 DD', 'Tache 3 DD', 'Tache processus 1'],
+datasets: [
+{
+label: '010Z – Autres actions qualité',
+data: [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(255, 99, 132, 0.2)',
+borderColor: 'rgba(255, 99, 132, 1)',
+borderWidth: 1
+},
+{
+label: '0101 - Actions suite à revues et audits',
+data: [0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(54, 162, 235, 0.2)',
+borderColor: 'rgba(54, 162, 235, 1)',
+borderWidth: 1
+},
+{
+label: '0102 - Actions suite à non-conformités',
+data: [0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(75, 192, 192, 0.2)',
+borderColor: 'rgba(75, 192, 192, 1)',
+borderWidth: 1
+},
+{
+label: '0103 - Actions suite à réclamations client',
+data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(153, 102, 255, 0.2)',
+borderColor: 'rgba(153, 102, 255, 1)',
+borderWidth: 1
+},
+{
+label: '0104 - Actions suite à contrôles qualité',
+data: [1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+backgroundColor: 'rgba(255, 159, 64, 0.2)',
+borderColor: 'rgba(255, 159, 64, 1)',
+borderWidth: 1
+},
+{
+label: '0105 - Actions suite à controles regulatires',
+data: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(255, 206, 86, 0.2)',
+borderColor: 'rgba(255, 206, 86, 1)',
+borderWidth: 1
+},
+{
+label: '0201 - Actions du document Unique',
+data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(75, 192, 192, 0.2)',
+borderColor: 'rgba(75, 192, 192, 1)',
+borderWidth: 1
+},
+{
+label: '0202 - Actions suite à accidents/ événements/ situations dangereuses',
+data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(153, 102, 255, 0.2)',
+borderColor: 'rgba(153, 102, 255, 1)',
+borderWidth: 1
+},
+{
+label: '0204 - Actions suite à contrôles réglementaires',
+data: [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(255, 99, 132, 0.2)',
+borderColor: 'rgba(255, 99, 132, 1)',
+borderWidth: 1
+},
+{
+label: '0304 - Actions suite à contrôle réglementaire',
+data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(54, 162, 235, 0.2)',
+borderColor: 'rgba(54, 162, 235, 1)',
+borderWidth: 1
+},
+{
+label: 'Manager 1',
+data: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(255, 159, 64, 0.2)',
+borderColor: 'rgba(255, 159, 64, 1)',
+borderWidth: 1
+},
+{
+label: 'Manager 2',
+data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+backgroundColor: 'rgba(153, 102, 255, 0.2)',
+borderColor: 'rgba(153, 102, 255, 1)',
+borderWidth: 1
+},
+{
+label: 'Manager 3',
+data: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+backgroundColor: 'rgba(255, 99, 132, 0.2)',
+borderColor: 'rgba(255, 99, 132, 1)',
+borderWidth: 1
+},
+{
+label: 'Opérationnel 2',
+data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(75, 192, 192, 0.2)',
+borderColor: 'rgba(75, 192, 192, 1)',
+borderWidth: 1
+},
+{
+label: 'Responsable SST',
+data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+backgroundColor: 'rgba(255, 206, 86, 0.2)',
+borderColor: 'rgba(255, 206, 86, 1)',
+borderWidth: 1
+},
+{
+label: 'GED1-Créateur 1',
+data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+backgroundColor: 'rgba(75, 192, 192, 0.2)',
+borderColor: 'rgba(75, 192, 192, 1)',
+borderWidth: 1
+}
+]
+};
+
+const config = {
+type: 'doughnut',
+data,
+options: {
+responsive: true,
+plugins: {
+legend: {
+position: 'top'
+}
+}
+}
+};
+
+const myChart = new Chart(
+document.getElementById('myChart'),
+config
+);
+</script>
+</body>
+</html>

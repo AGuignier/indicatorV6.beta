@@ -1,0 +1,30 @@
+/* Style par défaut (écran) */
+#boutonImprimer {
+    padding: 10px 20px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+/* Style pour l'impression */
+@media print {
+    body * {
+        visibility: hidden; /* Masque tout */
+    }
+    #zoneAImprimer, #zoneAImprimer * {
+        visibility: visible; /* Affiche uniquement la zone à imprimer */
+    }
+    #zoneAImprimer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+    }
+    #boutonImprimer {
+        display: none; /* Masque le bouton lors de l'impression */
+    }
+}

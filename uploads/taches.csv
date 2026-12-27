@@ -1,0 +1,41 @@
+Nom;Programme;Pays;Rédacteur;Priorité;Description;Responsable;Personnes concernées;Date début;Date fin planifiée;Statut;Date fin réalisée;Archivée;Etat d'avancement;Historique des actions réalisées;Coût budget;Coût réalisé;Fichiers joints;Responsable contrôle efficacité;Statut efficacité;Date planifiée;Date réalisée;Commentaires efficacité;Processus;PRODUITS;Exigences concernées;Aspects concernés;Parties prenantes concernées;Equipement;Risques concernés;Constats concernés;Contrôles concernés;Données points de contrôle;Sites concernés;Documents
+action 1;010Z – Autres actions qualité;France;GED5- Consultation  1;;;;;14/11/2024;29/11/2024;definition;;non;;;0,00;0,00;;;;;;;;;;;;;;;Controle Qualité 1 - 05/11/2024;;Site de référence;
+Action 2;0101 - Actions suite à revues et audits;France;;;;Responsable SST;;24/03/2025;;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;;Revues de processus 1 - 06/2025;;Site de référence;
+Action 22;010Z – Autres actions qualité;France;;;;Responsable SST;;01/09/2025;;en cours - 25%;;non;;;0,00;0,00;;;;;;;;;;;;;;PB xx;;;Site de référence;
+action 34;0105 - Actions suite à controles qualité;France;GED5- Consultation  1;2 - Impératif;;GED5- Consultation  1;;07/01/2025;06/03/2025;terminée;;non;;;0,00;0,00;;;;;;;;;;;;;;;Controle Qualité 1 - 05/11/2024;;Site de référence;
+Action correctiv 23;0105 - Actions suite à controles qualité;France;Manager 3;2 - Impératif;;Responsable SST;;18/02/2025;14/03/2025;en cours - 0%;;non;;"01 Admin G2D 25/02/2025 : 
+01 Admin G2D 25/02/2025 : 
+";0,00;0,00;"2025PV65A  SPIDIE-Licences APIA 2025.pdf
+https://www.inrs.fr/";;;;;;;;;;;;;;Controle Qualité 1 - Paul  - 14/11/2024;;Site de référence;
+Action NC;;France;;;;Opérationnel 4;"Responsable SST
+Responsable SST
+Responsable SST";18/02/2025;;en cours - 75%;;non;;;0,00;0,00;;;;;;;;;;;;;;NC suite à audit XX;;;Site de référence;
+Action NC1 ;0105 - Actions suite à controles qualité;France;;1 - Urgent;;Responsable SST;;14/03/2025;;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;;Controle Qualité 1 - 26/11/2024;;Site de référence;
+Action suite à NC xxx;0102 - Actions suite à non-conformités;France;Manager 1;2 - Impératif;;Responsable SST;;04/02/2025;19/02/2025;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;PB xx;;;Site de référence;
+Action suite revue de processus;0101 - Actions suite à revues et audits;France;Manager 2;3 - Important;;Responsable SST;;15/03/2025;08/05/2025;en cours - 0%;;non;;;0,00;0,00;;;;;;;Processus 1;;;;;;;;Revues de processus 1 - 03/2025;;Site de référence;
+Actions NC terminé;;France;;;;Responsable SST;;01/09/2025;;terminée;;non;;;0,00;0,00;;;;;;;;;;;;;;PB xx;;;Site de référence;
+Actkon mise à la terre equipement 1;0204 - Actions suite à contrôles réglementaires;France;;2 - Impératif;;Responsable SST;;17/03/2025;05/05/2025;en cours - 0%;;non;;"01 Admin G2D 17/03/2025 : commande est passée
+";0,00;0,00;;;;;;;;;;;;;;;Controle electricité annuel - 2025;;Site de référence;
+Controle températures entrepot;0201 - Actions du document Unique;France;;4 - Souhaitable;;;;;31/07/2025;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;Maladie chronique;;;;Site de référence;
+ecart 1 : mettre à la terre l'équipement xx;0204 - Actions suite à contrôles réglementaires;Esapagne;;2 - Impératif;;Manager 3;;;21/03/2025;en cours - 75%;;non;01 Admin G2D 18/12/2024 :CDc fait;"01 Admin G2D 18/12/2024 : travaux en cours
+01 Admin G2D 18/12/2024 : cdc fait, 
+";100,00;0,00;;;;;;;;;;;;;;;Controle electricité annuel - 2024;;Site de référence;
+Formation à refaire;0202 - Actions suite à accidents/ événements/ situations dangereuses;Esapagne;Opérationnel 2;2 - Impératif;;Opérationnel 4;;;21/03/2025;en cours - 0%;;non;"01 Admin G2D 24/01/2025 : 
+";"01 Admin G2D 24/01/2025 : planifié
+";0,00;0,00;;;réalisé - conforme;;;;;;;;;;;;;;Site de référence;
+machine de cerclage;0304 - Actions suite à contrôle réglementaire;Esapagne;Manager 1;1 - Urgent;;GED5- Consultation  1;;;;en cours - 25%;;non;;;0,00;0,00;;;;;;;;;;;;;coupure;;;;Site de référence;
+Mise en conformité;;Esapagne;;;;Opérationnel 3;;18/02/2025;;en cours - 50%;;non;;;0,00;0,00;;;;;;;;;Norme NX125;;;;;;;;Site de référence;
+NC 1;;Esapagne;;;;Responsable SST;;26/08/2025;;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;;Revues de processus 1 - 06/2026;;Site de référence;
+observation 1;0204 - Actions suite à contrôles réglementaires;Esapagne;;;;Responsable SST;;26/03/2025;;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;;Controle electricité annuel - 2026;;Site de référence;
+Réparation à faire;;Esapagne;;;;Responsable SST;;17/03/2025;;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;;Controle Chambre 1;03-  Le mobilier est en bon état;Site de référence;
+Sensibilisation chute de hautre 2025;;Esapagne;;;;Manager 1;;26/03/2025;;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;;;;Site de référence;
+sol et plateforme;0402 - Actions maintenance;Esapagne;Manager 2;2 - Impératif;;;;;;en cours - 50%;;non;;;0,00;0,00;;;;;;;;;;;;;chute de hauteur > 2 m;;;;Site de référence;
+Tache 1;;Esapagne;;;;Manager 1;;06/05/2025;;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;;;;Site de référence;
+tache 1;0105 - Actions suite à controles qualité;Esapagne;GED1-Créateur 1;1 - Urgent;;Responsable SST;;30/01/2026;30/01/2026;en cours - 0%;;non;;;0,00;0,00;;;;;;;;;;;;;;;Controle Qualité 1 - 26/11/2024;;Site de référence;
+Tache 2 DD;01.QUALITE;Esapagne;Responsable SST;;;Responsable SST;"Responsable SST
+Responsable SST
+Responsable SST";;23/10/2024;en cours - 0%;25/10/2024;non;;;0,00;0,00;;;;;;;;;;;;;;;;;Site de référence;
+Tache 3 DD;0103 - Actions suite à réclamations client;Esapagne;;;;Responsable SST;;;20/03/2025;definition;;non;;;0,00;0,00;;;;;;;Processus 1;;;;;;;;;;Site de référence;
+Tache processus 1;0103 - Actions suite à réclamations client;Esapagne;;;;Responsable SST;;;12/03/2025;en cours - 50%;;non;;;0,00;0,00;;;;;;;Processus 1;;;;;;;;;;Site de référence;
+test 2;;Esapagne;;;;Responsable SST;;25/10/2024;25/10/2024;terminée;;non;;;0,00;0,00;;;en cours;;;;;;;;;;;;;;Site de référence;
+Traitement NC 123 : Reprise procédure;0101 - Actions suite à revues et audits;Esapagne;Manager 1;2 - Impératif;;Responsable SST;;25/06/2025;;en cours - 25%;;non;test;;0,00;0,00;;;;;;;;;;;;;;;Revues de processus 1 - 03/2026;;Site de référence;

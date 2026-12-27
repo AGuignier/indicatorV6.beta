@@ -1,0 +1,6 @@
+```sql
+SELECT Programme, COUNT(*) as Nombre_de_Lignes
+FROM table_nom
+GROUP BY Programme
+ORDER BY Nombre_de_Lignes DESC;
+```

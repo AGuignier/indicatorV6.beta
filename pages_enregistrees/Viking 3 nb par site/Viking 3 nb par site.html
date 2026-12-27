@@ -1,0 +1,250 @@
+<html lang="fr"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyse des réclamations par site (2025)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin: 20px 0;
+        }
+        .download-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .download-btn:hover {
+            background-color: #2980b9;
+        }
+        .info {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #7f8c8d;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Réclamations par site (2025) - Classement décroissant</h1>
+
+        <div class="chart-container">
+            <canvas id="reclamationsChart" width="1250" height="625" style="display: block; box-sizing: border-box; height: 500px; width: 1000px;"></canvas>
+        </div>
+
+        <button class="download-btn" id="downloadBtn">Télécharger l'image du graphique</button>
+
+        <div class="info">
+            <p>Données : Nombre total de réclamations par site pour l'année 2025</p>
+        </div>
+    </div>
+
+    <script>
+        // Données préparées pour 2025
+        const data = {
+            labels: [
+                'Sprinkler Viking France S.à r.l.',
+                'Viking GmbH',
+                'Viking Italia S.r.l.',
+                'Viking SupplyNet bv',
+                'Viking SupplyNet Ltd.',
+                'Viking SupplyNet Sp. z o.o.',
+                'Viking Nordic AB',
+                'Viking Romania S.r.l.',
+                'Viking Turkey Yangın Korunum Sistemleri Ticaret A.Ş.'
+            ],
+            datasets: [{
+                label: 'Nombre de réclamations',
+                data: [31, 26, 22, 21, 20, 19, 15, 10, 5],
+                backgroundColor: [
+                    '#e74c3c', '#3498db', '#2ecc71', '#9b59b6',
+                    '#f39c12', '#1abc9c', '#d35400', '#7f8c8d',
+                    '#95a5a6'
+                ],
+                borderColor: [
+                    '#c0392b', '#2980b9', '#27ae60', '#8e44ad',
+                    '#d35400', '#16a085', '#b27126', '#95a5a6',
+                    '#7f8c8d'
+                ],
+                borderWidth: 1
+            }]
+        };
+
+        // Configuration du graphique
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Nombre de réclamations'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Sites'
+                        },
+                        ticks: {
+                            autoSkip: false,
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw}`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: (value) => value,
+                        color: '#fff',
+                        font: {
+                            weight: 'bold'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1000
+                }
+            },
+            plugins: [ChartDataLabels]
+        };
+
+        // Création du graphique
+        const ctx = document.getElementById('reclamationsChart').getContext('2d');
+        const chart = new Chart(ctx, config);
+
+        // Fonction pour télécharger l'image
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            const link = document.createElement('a');
+            link.download = 'reclamations-2025.png';
+            link.href = chart.toBase64Image();
+            link.click();
+        });
+    </script>
+
+
+;
+
+
+<button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer;">
+    Refaire
+</button>
+<button onclick="enregistrer()" style="margin-top: 20px; padding: 10px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer;">
+    Enregistrer
+</button>
+<button onclick="window.history.back()" style="margin-top: 20px; padding: 10px 20px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer;">
+    Retour
+</button>
+
+
+  <script>
+
+function enregistrer() {
+    // Demander le nom de l'utilisateur et la description
+    let nomUtilisateur = prompt("Veuillez entrer le nom :");
+    let description = prompt("Description :");
+
+    if (!nomUtilisateur || nomUtilisateur.trim() === "") {
+        alert("Aucun nom saisi. Annulation.");
+        return;
+    }
+
+    // Récupérer les données nécessaires
+    let contenuPage = document.documentElement.outerHTML;
+    
+    
+    // Préparer les données pour l'envoi
+    let paramsPage = new URLSearchParams();
+    paramsPage.append('nomfichier', nomUtilisateur.trim());
+    paramsPage.append('contenu', contenuPage);
+
+    
+    let paramsBase = new URLSearchParams();
+    paramsBase.append('nomUtilisateur', nomUtilisateur.trim());
+    paramsBase.append('description', description);
+
+
+     paramsBase.append('data', document.getElementById("donnees"));
+    paramsBase.append('typeGraphe', 'type de graphe demandé"');
+ 
+    
+    // Envoyer le contenu HTML à enregistrer_page.php
+    fetch('enregistrer_page.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: paramsPage.toString()
+    })
+    .then(response => response.text())
+    .then(resultat => {
+        console.log("Réponse de enregistrer_page.php :", resultat);
+    })
+    .catch(error => {
+        console.error('Erreur lors de l\'envoi à enregistrer_page.php:', error);
+    });
+
+    // Envoyer les données du graphe à enregistrer_base.php
+    fetch('enregistrer_base.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: paramsBase.toString()
+    })
+    .then(response => response.text())
+    .then(resultat => {
+        alert(resultat);
+    })
+    .catch(error => {
+        console.error('Erreur lors de l\'envoi à enregistrer_base.php:', error);
+    }); 
+}
+</script>
+
+
+
+</body></html>

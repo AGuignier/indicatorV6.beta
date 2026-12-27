@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de rapport Word</title>
+<style>
+:root{--primary-color:#3498db;--secondary-color:#2ecc71;--background-color:#f9f9f9;--card-color:#fff;--text-color:#333;--border-radius:10px;--box-shadow:0 4px 12px rgba(0,0,0,.08)}
+*{box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--background-color);color:var(--text-color);line-height:1.6;padding:20px;margin:0}
+.container{max-width:1000px;margin:auto}.header{text-align:center;margin:10px 0 28px}.header h1{color:var(--primary-color);margin-bottom:6px}.header p{color:#666;margin-top:0}
+.card{background:var(--card-color);border-radius:var(--border-radius);box-shadow:var(--box-shadow);padding:25px;margin-bottom:22px}.card h2{color:var(--primary-color);margin-top:0}
+.form-group{margin-bottom:20px}label{display:block;margin-bottom:8px;font-weight:600}
+textarea,input[type=file],input[type=text],button{width:100%;padding:12px;border:1px solid #d8dfe5;border-radius:8px;font:inherit}
+textarea{resize:vertical;min-height:130px}textarea:focus,input:focus{outline:2px solid #b8dcf4;border-color:var(--primary-color)}
+.help{font-size:.9rem;color:#666;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+button{background:var(--primary-color);color:#fff;border:0;cursor:pointer;font-weight:700;padding:14px}button:hover{background:#247db5}
+.note{background:#eef7fd;border-left:4px solid var(--primary-color);padding:12px 15px;border-radius:5px;font-size:.94rem}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.card{padding:18px}body{padding:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h1>Générateur de rapport Word</h1>
+    <p>Fournissez vos données, votre modèle et les consignes de filtrage.</p>
+  </header>
+
+  <section class="card">
+    <h2>1. Jeu de données</h2>
+    <form action="generer_rapport.php" method="post" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="data">Coller les données (facultatif si un fichier est fourni)</label>
+        <textarea id="data" name="data" placeholder="Collez ici un tableau, des lignes de texte ou des données CSV…"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="data_file">Ou choisir un fichier de données</label>
+        <input id="data_file" name="data_file" type="file" accept=".txt,.csv,.tsv,.json,.md,.docx">
+        <div class="help">Formats acceptés : TXT, CSV, TSV, JSON, Markdown et DOCX. Taille maximale : 10 Mo.</div>
+      </div>
+
+      <h2>2. Modèle Word du rapport</h2>
+      <div class="form-group">
+        <label for="template_file">Modèle Word (.docx)</label>
+        <input id="template_file" name="template_file" type="file" accept=".docx" required>
+        <div class="help">Le modèle doit contenir la structure souhaitée. Les instructions entre parenthèses seront transmises à l’API comme consignes de rédaction.</div>
+      </div>
+
+      <h2>3. Consignes d’analyse et de filtrage</h2>
+      <div class="form-group">
+        <label for="prompt">Prompt / filtres à appliquer</label>
+        <textarea id="prompt" name="prompt" required placeholder="Ex. : Ne conserver que la période du 01/01/2025 au 31/12/2025 et le site de Caen. Regrouper les résultats par programme, signaler les données manquantes et ne pas inventer de valeurs."></textarea>
+        <div class="help">Précisez notamment la période, le site, le service, les catégories à inclure/exclure, les indicateurs et le niveau de détail attendus.</div>
+      </div>
+
+      <div class="note">Le fichier généré sera enregistré sur le serveur dans <code>utilisateur/rapport/</code>. Vérifiez que ce dossier n’est pas accessible publiquement si les rapports contiennent des données sensibles.</div>
+      <div class="form-group" style="margin-top:20px">
+        <button type="submit">Analyser les données et générer le rapport Word</button>
+      </div>
+    </form>
+  </section>
+</div>
+</body>
+</html>

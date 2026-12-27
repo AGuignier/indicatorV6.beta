@@ -1,0 +1,16 @@
+Nom	Nombre_de_taches
+"Action 2"	1
+"Action 22"	1
+"Action NC"	1
+"Action NC1 "	1
+"Action correctiv 23"	1
+"Action suite revue de processus"	1
+"Action suite à NC xxx"	1
+"Actions NC terminé"	1
+"Actkon mise à la terre equipement 1"	1
+"Controle températures entrepot"	1
+"Formation à refaire"	1
+"action 1"	1
+"action 34"	1
+"ecart 1 : mettre à la terre l'équipement xx"	1
+"machine de cerclage"	1

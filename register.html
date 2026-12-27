@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indicator - Inscription</title>
+    <!-- Chargement de la police Roboto utilisée par le CSS original -->
+     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="tylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Assurez-vous que le chemin vers votre fichier de styles est exact -->
+      <link rel="stylesheet" href="./styles_connexion.css">
+   
+
+</head>
+<body>
+
+        
+      
+
+        <!-- La grille passe à 100% de largeur avec 2 colonnes qui s'étirent au maximum -->
+        <div class="container" >
+            
+            <!-- BLOC DE GAUCHE : Formulaire d'inscription -->
+            <div class="graph-card" style="padding: 25px; width: 50%;">
+                <div class="graph-card-header" style="border-bottom: none; padding: 0 0 20px 0;">
+                    <h2>Inscription</h2>
+                    
+                </div>
+                
+                <!-- Zone d'affichage dynamique des erreurs de traitement PHP -->
+                <div id="error-message" style="display: none; background-color: #ffebee; color: #c62828; padding: 10px; border-radius: 4px; margin-bottom: 20px; font-size: 0.9rem;"></div>
+
+                <form action="register.php" method="POST" class="modal form" style="display: flex; flex-direction: column; position: static; background: transparent; padding: 0; width: 100%;">
+                    
+                    <!-- CHAMP EMAIL PLACÉ EN PREMIER -->
+                    <label for="email" style="margin-top: 10px; font-weight: 500; color: var(--dark);">Email</label>
+                    <input type="email" id="email" name="email" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-top: 5px;">
+
+                    <label for="prenom" style="margin-top: 15px; font-weight: 500; color: var(--dark);">Prénom</label>
+                    <input type="text" id="prenom" name="prenom" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-top: 5px;">
+
+                    <label for="nom" style="margin-top: 15px; font-weight: 500; color: var(--dark);">Nom</label>
+                    <input type="text" id="nom" name="nom" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-top: 5px;">
+
+                    <label for="password" style="margin-top: 15px; font-weight: 500; color: var(--dark);">Mot de passe</label>
+                    <input type="password" id="password" name="password" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-top: 5px;">
+
+                    <button type="submit" class="btn" style="margin-top: 25px; width: 100%; padding: 12px;">S'inscrire</button>
+                </form>
+
+                <div class="graph-card-footer" style="background: transparent; padding: 20px 0 0 0; justify-content: center;">
+                    <p style="font-size: 0.9rem; color: var(--gray);">
+                        Déjà un compte ? <a href="login.html" style="color: var(--primary); text-decoration: none; font-weight: 500;">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- BLOC DE DROITE : Section de bienvenue visuelle -->
+            <div class="info-section">
+                <div class="graph-card-image" style="height: 100%; min-height: 350px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; flex-direction: column; padding: 40px; text-align: center; justify-content: center;">
+                    <h1 style="font-weight: 500; margin-bottom: 15px; font-size: 2.2rem;">Bienvenue sur Indicator</h1>
+                    <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem; line-height: 1.5; max-width: 500px; margin-bottom: 30px;">
+                        Gerez vos données en toute simplicité avec notre logiciel innovant.
+                    </p>
+                </div>
+                
+                <div class="graph-card-footer" style="flex-direction: column; gap: 5px; align-items: flex-start; padding: 20px;">
+                    <h4 style="color: var(--dark); font-weight: 500; font-size: 1rem;">Indicateurs techniques pour débutants</h4>
+                    <p style="color: var(--gray); font-size: 0.85rem;">Apprenez les bases des indicateurs en un clin d'œil !</p>
+                </div>
+            </div>
+
+        </div>
+  
+
+    <!-- Script de gestion dynamique des erreurs -->
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get('error');
+        const errorDiv = document.getElementById('error-message');
+
+        if (error) {
+            errorDiv.style.display = 'block';
+            if (error === 'empty_fields') {
+                errorDiv.textContent = 'Veuillez remplir tous les champs obligatoires.';
+            } else if (error === 'email_exists') {
+                errorDiv.textContent = 'Cette adresse email est déjà associée à un compte.';
+            } else if (error === 'registration_failed') {
+                errorDiv.textContent = "Une erreur technique est survenue. Veuillez réessayer.";
+            }
+        }
+    </script>
+
+</body>
+</html>

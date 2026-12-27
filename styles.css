@@ -1,0 +1,279 @@
+:root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #4cc9f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu li {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu li:hover {
+            background: #f8f9fa;
+            color: var(--primary);
+        }
+
+        .sidebar-menu li i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            width: calc(100% - 250px);
+        }
+
+        /* Style pour l'initiale de l'utilisateur */
+.user-profile {
+    position: relative;
+    display: inline-block;
+    float: right;
+    margin: 10px;
+}
+
+.user-initial {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #007bff;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Style pour le popup */
+.popup {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    padding: 10px;
+    z-index: 1;
+    width: 200px;
+}
+
+.popup-content {
+    text-align: center;
+}
+
+.profile-image {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin: 5px auto;
+    display: block;
+}
+
+.logout-button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.logout-button:hover {
+    background-color: #c82333;
+}
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-weight: 400;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+        }
+
+        .graphs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    width: 100%;
+        }
+
+        .graph-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .graph-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .graph-card-header {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .graph-card-header h3 {
+            color: var(--dark);
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .graph-card-header p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .graph-card-image {
+            height: 180px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .graph-card-footer {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+        }
+
+        .graph-card-footer .btn {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar-menu li span {
+                display: none;
+            }
+            .sidebar-menu li i {
+                margin-right: 0;
+            }
+            .main-content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+        }
+
+         .btn2-container {
+            display: flex;
+            gap: 15px; /* Espacement entre les boutons */
+            padding: 20px;
+        }
+
+        .btn2 {
+            width: 120px; /* Largeur fixe */
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: var(--primary-dark);
+            color: white;
+            cursor: pointer;
+            font-weight: 400;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn2:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px); /* Effet de légère élévation */
+        }
+
+        .btn2:active {
+            transform: translateY(0); /* Retour à la position normale au clic */
+        }
+
+        .forgot-password {
+            margin-top: 1rem;
+            display: block;
+            color: #3367d6;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+        

@@ -1,0 +1,7 @@
+SELECT
+    Programme,
+    NombreDeTaches
+FROM
+    donnees
+ORDER BY
+    NombreDeTaches DESC;

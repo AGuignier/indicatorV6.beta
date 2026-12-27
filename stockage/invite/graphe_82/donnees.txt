@@ -1,0 +1,15 @@
+ Nom	Numéro d'ordre	Programme
+Action 2	APIA-9	0101 - Actions suite à revues et audits
+Action 22	APIA-17	010Z – Autres actions qualité
+action 34	APIA-2	0105 - Actions suite à controles qualité
+Action correctiv 23	APIA-1	0105 - Actions suite à controles qualité
+Action NC	APIA-2	
+Action NC1 	APIA-5	0105 - Actions suite à controles qualité
+Action suite à NC xxx	APIA-4	0102 - Actions suite à non-conformités
+Action suite revue de processus	APIA-6	0101 - Actions suite à revues et audits
+Actions NC terminé	APIA-16	
+Actkon mise à la terre equipement 1	APIA-7	0204 - Actions suite à contrôles réglementaires
+Controle températures entrepot	APIA-4	0201 - Actions du document Unique
+ecart 1 : mettre à la terre l'équipement xx	APIA-3	0204 - Actions suite à contrôles réglementaires
+Formation à refaire	APIA-5	0202 - Actions suite à accidents/ événements/ situations dangereuses
+machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire

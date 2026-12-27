@@ -1,0 +1,16 @@
+- retrait texte bas
+
+- Fonction enregistrer
+	- ajouter bouton, 
+        - demander le nom du graphe
+	- enregistrer le code dans un fichier ou en base (à terme plutôt en base car nb fichier)
+- 	- retour page d'accueil
+
+- Accueil :
+	- Faire une page d'accueil avec titre,
+	- Menu gauche :  Profil, Mes données, Mes graphes, Mes contacts, Mes envois, Paramètres
+	- créer un graphe, 
+	- cartes par graphes avec : Titre, mignature, la question, les données, bouton pour excecuter
+
+- Page jeux de données cartes
+       - Faire une page avec des cartes : nom, détail, date import, nomfichier, bouton changer, bouton voir, bouton export

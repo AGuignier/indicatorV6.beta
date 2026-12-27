@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier la présentation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="./style2.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        /*
+        #presentationForm {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        #presentationForm input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        */
+        .save-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        
+    </div>
+
+    <div id="presentationForm">
+        <div class="logo">Indicator</div>
+        <button class="save-button" onclick="savePresentation()">Enregistrer</button>
+        <input type="hidden" id="presentationId">
+        <label for="presentationName">Nom de la présentation :</label>
+        <input type="text" id="presentationName" required>
+        <div class="main-content"></div>
+            <div id="add-partie" onclick="addPartie()">
+            <i class="fas fa-plus-circle"></i>
+            <span>Ajouter une nouvelle partie</span>
+        </div>
+    </div>
+
+
+    <!-- Modale pour ajouter un graphe -->
+    <div id="graph-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">x</span>
+            <h3>Sélectionner un graphe</h3>
+            <ul id="graph-list" class="graph-list">
+                <!-- La liste des graphes sera insérée ici dynamiquement -->
+            </ul>
+        </div>
+    </div>
+    <script>
+        //const presentationGraphs = {};
+        // Récupérer l'ID de la présentation depuis l'URL
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const presentationId = urlParams.get('presentationId');
+
+            if (!presentationId) {
+                alert("ID de présentation manquant.");
+                window.history.back();
+                return;
+            }
+
+            document.getElementById('presentationId').value = presentationId;
+            console.log(presentationId);
+            loadPresentation(presentationId);
+        });
+
+        // Charger les données de la présentation
+        async function loadPresentation(presentationId) {
+            try {
+                const response = await fetch(`get_presentation.php?presentationId=${presentationId}`);
+                const responseText = await response.text(); // ✅ Récupère le texte brut
+                //console.log("Réponse brute du serveur:", responseText); // ✅ Affiche la réponse EXACTE
+
+                const cleanedResponse = responseText.trim();
+                const presentationData = JSON.parse(cleanedResponse);
+                
+                document.getElementById('presentationName').value = presentationData.nom;
+
+                // Stocker les données globalement pour une utilisation ultérieure
+                window.currentPresentation = presentationData;
+                console.log(window.currentPresentation)
+
+                renderPresentation(presentationData);
+
+
+            } catch (error) {
+                console.error('Erreur :', error);
+                alert('Erreur lors du chargement de la présentation: ' + error.message);
+            }
+        }
+
+        function renderPresentation(data) {
+
+            const container = document.querySelector('.main-content');
+            container.innerHTML = '';
+
+            data.parties.forEach(partie => {
+                renderPartie(partie);
+            });
+        }
+
+        function renderPartie(partieData) {
+
+            const mainContent = document.querySelector('.main-content');
+            const addPartieBtn = document.querySelector('.add-partie');
+
+            const partieEl = document.createElement('div');
+            partieEl.className = 'partie';
+            partieEl.dataset.partieId = partieData.numero;
+
+            partieEl.innerHTML = `
+                <div class="presentation-section">
+
+                    <button class="delete-part-button">Supprimer la partie</button>
+
+                    <div class="cover-container">
+
+                        <div class="field">
+                            <span>Titre :</span>
+                            <input class="cover-title" 
+                                type="text"
+                                value="${partieData.cover?.titre || ''}" />
+                        </div>
+                        <div class="field">
+                            <span>Sous-titre :</span>
+                            <input class="cover-subtitle" 
+                                type="text"
+                                value="${partieData.cover?.sous_titre || ''}" />
+                        </div>
+                        <div class="field">
+                            <span>Auteur :</span>
+                            <input class="cover-author" 
+                                type="text"
+                                value="${partieData.cover?.auteur || ''}" />
+                        </div>
+                    </div>
+
+                    <div class="slides-grid"></div>
+
+                    <div class="add-slide-card">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Ajouter un slide</span>
+                    </div>
+
+                </div>
+            `;
+
+            mainContent.insertBefore(partieEl, addPartieBtn);
+
+            const slidesGrid = partieEl.querySelector('.slides-grid');
+            const coverEl = partieEl.querySelector(".cover-container");
+
+            coverEl.querySelector(".cover-title").addEventListener("input", (e) => {
+                partieData.cover.titre = e.target.value;
+            });
+            coverEl.querySelector(".cover-subtitle").addEventListener("input", (e) => {
+                partieData.cover.sous_titre = e.target.value;
+            });
+            coverEl.querySelector(".cover-author").addEventListener("input", (e) => {
+                partieData.cover.auteur = e.target.value;
+            });
+
+            if (!partieData.cover) {
+                partieData.cover = {
+                    titre: "",
+                    sous_titre: "",
+                    auteur: ""
+                };
+            }
+
+            // 👉 boucle slides de la partie
+            partieData.slides.forEach(slide => {
+                slidesGrid.appendChild(renderSlide(slide));
+            });
+
+            // event ajout slide
+            partieEl.querySelector('.add-slide-card').addEventListener('click', () => {
+                addSlide(partieData.numero);
+            });
+
+            partieEl.querySelector(".delete-part-button").addEventListener("click", () => {
+                deletePartie(partieData.numero);
+            });
+        }
+
+        function renderSlide(slide) {
+
+            const slideEl = document.createElement('div');
+            slideEl.className = 'slide-card';
+            slideEl.dataset.slideId = slide.id;
+            slideEl.dataset.partieId = slide.partie;
+
+            slideEl.innerHTML = `
+                <div class="card-header">
+                    <div class="field">
+                        <span>Titre du slide :</span>
+                        <input type="text" value="${slide.titre}">
+                    </div>
+                </div>
+
+                <div class="graph-image-container" data-slide-id="${slide.id}">
+                    ${slide.lien_imagegraph
+                        ? `<img src="${slide.lien_imagegraph}" class="slide-image">`
+                        : ''
+                    }
+                </div>
+                <div class="graph-icons">
+                    <button class="add-graph-button" data-slide-id="${slide.id}" onclick="openGraphModal(${slide.id})">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="remove-graph-button" onclick="removeGraph(this)">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+                <div class="comment-container">
+                    <textarea placeholder="Ajouter un commentaire...">${slide.commentaire}</textarea>
+                </div>
+                <button class="delete-slide">Supprimer slide</button>
+            `;
+
+            slideEl.querySelector(".delete-slide").addEventListener("click", () => {
+
+                const partieEl = slideEl.closest(".partie");
+                const partieId = partieEl.dataset.partieId;
+
+                // 🟡 DATA
+                const partie = window.currentPresentation.parties.find(p => p.numero == partieId);
+
+                partie.slides = partie.slides.filter(s => s.id != slide.id);
+
+                slideEl.remove();
+            });
+
+            slideEl.querySelector("input").addEventListener("input", (e) => {
+
+                const newValue = e.target.value;
+
+                const partie = window.currentPresentation.parties.find(p => p.numero == slideEl.closest(".partie").dataset.partieId);
+
+                const slideData = partie.slides.find(s => s.id == slide.id);
+
+                slideData.titre = newValue;
+            });
+
+            return slideEl;
+        }
+
+
+        function addSlide(partieId) {
+
+            const partie = window.currentPresentation.parties.find(p => p.numero == partieId);
+
+            if (!partie) return;
+
+            const newSlide = {
+                id: Date.now(), // temporaire
+                titre: "Nouveau slide",
+                ordre: partie.slides.length + 1,
+                graphe: null
+            };
+
+            // 1. data
+            partie.slides.push(newSlide);
+            logPresentationState();
+
+            // 2. UI
+            const partieEl = document.querySelector(`[data-partie-id="${partieId}"]`);
+            const grid = partieEl.querySelector(".slides-grid");
+
+            grid.appendChild(renderSlide(newSlide));
+        }
+
+        function deleteSlide(partieId, slideId) {
+
+            const partie = window.currentPresentation.parties.find(p => p.numero == partieId);
+            if (!partie) return;
+
+            // 1. data
+            partie.slides = partie.slides.filter(s => s.id != slideId);
+            logPresentationState();
+
+            // 2. UI
+            const slideEl = document.querySelector(`[data-slide-id="${slideId}"]`);
+            if (slideEl) slideEl.remove();
+        }
+/*
+        function addPartie() {
+
+            const newPartie = {
+                numero: Date.now(),
+                cover: null,
+                slides: []
+            };
+
+            // data
+            window.currentPresentation.parties.push(newPartie);
+            logPresentationState();
+
+            // UI
+            renderPartie(newPartie);
+        }*/
+
+        function addPartie() {
+
+    const parties = window.currentPresentation.parties;
+
+    const maxNumero = parties.length > 0
+        ? Math.max(...parties.map(p => p.numero))
+        : 0;
+
+    const newPartie = {
+        numero: maxNumero + 1,
+
+        cover: {
+            titre: "",
+            sous_titre: "",
+            auteur: "",
+            date: "",
+            image_url: ""
+        },
+
+        slides: []
+    };
+
+    // DATA
+    parties.push(newPartie);
+
+    // DEBUG
+    logPresentationState();
+
+    // UI
+    renderPartie(newPartie);
+}
+
+        function deletePartie(partieId) {
+
+            // data
+            window.currentPresentation.parties = window.currentPresentation.parties.filter(p => p.numero != partieId);
+            logPresentationState();
+
+            // UI
+            const el = document.querySelector(`[data-partie-id="${partieId}"]`);
+            if (el) el.remove();
+        }
+
+        function logPresentationState() {
+            console.log("📦 CURRENT PRESENTATION STATE");
+            console.log(JSON.parse(JSON.stringify(window.currentPresentation)));
+        }
+
+        async function fetchGraphs() {
+            try {
+                const response = await fetch('http://localhost/indicator/fetch_graphes.php');
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la récupération des graphes');
+                }
+                const graphs = await response.json();
+                return graphs; // Retourne un tableau de graphes, ex: [{ id: 1, titre: "Graphe 1", lien_imagegraph: "chemin/vers/image1.jpg" }, ...]
+            } catch (error) {
+                console.error('Erreur :', error);
+                return [];
+            }
+        }
+
+    async function openGraphModal(slideId) {
+            // Récupérer la liste des graphes depuis le backend
+            const graphs = await fetchGraphs();
+
+            // Afficher la modale
+            const modal = document.getElementById('graph-modal');
+            const graphList = document.getElementById('graph-list');
+
+            // Vider la liste existante
+            graphList.innerHTML = '';
+
+            // Ajouter chaque graphe à la liste
+            graphs.forEach(graph => {
+                const li = document.createElement('li');
+                li.textContent = graph.titre;
+                li.dataset.graphId = graph.id;
+                li.dataset.graphImageUrl = graph.lien_imagegraph; // Stocker l'URL de l'image
+                li.addEventListener('click', () => {
+                    selectGraph(slideId, graph.id, graph.titre, graph.lien_imagegraph);
+                    modal.style.display = 'none'; // Fermer la modale
+                });
+                graphList.appendChild(li);
+            });
+
+            // Afficher la modale
+            modal.style.display = 'block';
+
+            // Fermer la modale si on clique sur la croix
+            document.querySelector('.close-modal').addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+        }
+
+        function selectGraph(slideId, graphId, graphTitle, graphImageUrl) {
+        
+            const slideCard = document.querySelector(`.slide-card[data-slide-id="${slideId}"]`);
+            console.log(slideCard)
+            const imageContainer = slideCard.querySelector('.graph-image-container');
+            //const slideImage = slideCard.querySelector(`.slide-image[data-slide-id="${slideId}"]`);
+            const slideImage = imageContainer.querySelector('.slide-image');
+            console.log(slideImage)
+            // Afficher l'image du graphe
+            if (slideImage && graphImageUrl) {
+                slideImage.src = graphImageUrl;
+                slideImage.style.display = 'block';
+            }
+
+            changeGraph(slideId, graphId);
+            /* Masquer le placeholder
+            const placeholder = imageContainer.querySelector('.placeholder');
+            if (placeholder) {
+                placeholder.style.display = 'none';
+            }*/
+
+            //presentationGraphs[slideId] = graphId;
+            //console.log("Associations actuelles :", presentationGraphs);
+        }
+
+        // Fonction pour supprimer un graphe (à adapter selon tes besoins)
+        function removeGraph(button) {
+            const slideCard = button.closest('.slide-card');
+            const slideId = slideCard.dataset.slideId;
+            console.log(slideId)
+            //const slideImage = slideCard.querySelector(`.slide-image[data-slide-id="${slideId}"]`);
+            const slideImage = slideCard.querySelector('.slide-image');
+            console.log(slideId)
+            if (slideImage) {
+                slideImage.src = '';
+                //slideImage.style.display = 'none';
+                // Afficher le placeholder si l'image est supprimée
+                /*const placeholder = slideImage.nextElementSibling;
+                if (placeholder && placeholder.classList.contains('placeholder')) {
+                    placeholder.style.display = 'block';
+                }*/
+            }
+
+            changeGraph(slideId, null);
+            //delete presentationGraphs[slideId];
+            //console.log("Associations après suppression :", presentationGraphs);
+        }
+
+        function changeGraph(slideId, graphId) {
+
+            for (const partie of window.currentPresentation.parties) {
+
+                const slide = partie.slides.find(
+                    s => s.id == slideId
+                );
+
+                if (slide) {
+                    slide.idgraphe = graphId;
+                    return;
+                }
+            }
+        }
+
+        
+        // Sauvegarder les modifications
+        async function savePresentation() {
+            const presentationId = document.getElementById('presentationId').value;
+            const presentationName = document.getElementById('presentationName').value;
+
+            const data = window.currentPresentation;
+
+            try {
+                const response = await fetch('update_presentation.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const responseText = await response.text(); // ✅ Récupère le texte brut
+                console.log("Réponse brute du serveur:", responseText); // ✅ Affiche la réponse EXACTE
+
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la sauvegarde.');
+                }
+
+                //const result = await response.json();
+                alert('Présentation mise à jour avec succès !');
+                //window.open('index.html', '_self'); // Retour à la liste
+
+            } catch (error) {
+                console.error('Erreur :', error);
+                alert('Erreur lors de la sauvegarde.');
+            }
+        }
+            
+    </script>
+</body>
+</html>

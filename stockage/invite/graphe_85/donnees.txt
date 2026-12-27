@@ -1,0 +1,36 @@
+Priorité (Forte - Moyenne - Faible)	Site	Numéro		Intitulé		Date constat	Référence produit	Description du produit	Type de produits			Type de réclamation	Statut	Validation des coûts	Estimation des coûts
+Moyen	Sprinkler Viking France S.à r.l.	FRA-1-2024		Produit defectueux		10/11/2024	DRV1-3GG	DRV-1 3"/DN80 Dry valve 17.2ba GG 89mm U	VIKING			Réclamation avec coûts associés	soldé	oui	7000
+Moyen	Sprinkler Viking France S.à r.l.	FRA-2-2024		Fuite		14/11/2024	EBL3000V-K	Replacement Bladder - 3000LVer tical	VIKING			Réclamation avec coûts associés	soldé	non	17000
+Faible	Sprinkler Viking France S.à r.l.	FRA-3-2025		Produit defectueux		09/01/2025	A/DRV1-4GG-A	DRV-1 4"/DN100 Dry valve with GG 114mm U	VIKING			Réclamation simple	soldé	non	2000
+Faible	Sprinkler Viking France S.à r.l.	FRA-4-2025		Produit defectueux		14/01/2025	917801C	TurboLux 3 Flowmeter DN200 2000gpm GG wi	VIKING			Réclamation simple	soldé	non	900
+Faible	Sprinkler Viking France S.à r.l.	FRA-5-2025		Produit defectueux		16/01/2025	292	Test and Drain Valve Mdl 1500 2" x 1/2",	VIKING			Réclamation simple	soldé	non	300
+Moyen	Sprinkler Viking France S.à r.l.	FRA-6-2025		Produit endommagé		22/01/2025	FK-RV-H168GD	FK-RV Rel. Vlv GG 06 Str DI	VIKING			Réclamation simple	soldé	non	3800
+Moyen	Sprinkler Viking France S.à r.l.	FRA-7-2025		Produit defectueux		18/02/2025	917802	Flowmeter DN200/219,1-2500-RK	VIKING			Réclamation simple	soldé	non	720 €
+Faible	Sprinkler Viking France S.à r.l.	FRA-8-2025		Produit defectueux		18/02/2025	917800	TurboLux 3 Flowmeter DN200 1500gpm GG	VIKING			Réclamation simple	soldé	non	690 €
+Moyen	Sprinkler Viking France S.à r.l.	FRA-9-2025		Produit defectueux		19/02/2025	VK-AN-048BP	VK-AN Nipple Adpt DN40/1-1/2" BSP P RED	VIKING			Réclamation simple	soldé	oui	110,55
+Faible	Sprinkler Viking France S.à r.l.	FRA-10-2025		Produit defectueux		28/02/2025	ET12389	8" DN200 FG PN16 Wet Valve	VIKING			Réclamation simple	soldé	non	1120
+Moyen	Sprinkler Viking France S.à r.l.	FRA-11-2025		Produit defectueux		09/04/2025	V08491	Dry Pipe Valve Model F-1 Flange/Groove 6	VIKING			Réclamation simple	soldé	non	2502
+Fort	Sprinkler Viking France S.à r.l.	FRA-12-2025		Fuite		09/04/2025	VNR086P	Wide Range 200mm WFR 76.1mm GRV ARK 3%	KCA			Réclamation simple	soldé	oui	6284
+Fort	Sprinkler Viking France S.à r.l.	FRA-13-2025		Fuite		27/05/2025	ET12389	8" DN200 FG PN16 Wet Valve	VIKING			Réclamation avec dégât des eaux	soldé	oui	1st estimation was 30k€ and after investigation --> 7000€
+Fort	Sprinkler Viking France S.à r.l.	FRA-14-2025		Activaton		24/06/2025	10284AC	Sprinkler ESFR 3/4" K=202 Pendent Brass	VIKING			Réclamation avec dégât des eaux	soldé	non	>10000 eur
+Faible	Sprinkler Viking France S.à r.l.	FRA-15-2025		Produit defectueux		23/05/2025	TL3D-219-2500C	TL3 Digital Flowmeter 219mm 2500gpm Cal	VIKING			Réclamation simple	Rejeté	non	1225
+Moyen	Sprinkler Viking France S.à r.l.	FRA-16-2025		Produit defectueux		25/07/2025	KW900W1000LF	10" ANSI/PN Double Door Check Valve Wafe	VIKING			Réclamation simple	soldé	oui	1010
+Faible	Sprinkler Viking France S.à r.l.	FRA-17-2025		Produit defectueux		02/06/2025	884049	Test and Drain 2" BSP #G2-K40	MINIMAX			Réclamation simple	soldé	non	825
+Moyen	Sprinkler Viking France S.à r.l.	FRA-18-2025		Produit defectueux		10/10/2025	EFTV04000	Vertical Bladder Tank 4000L PE D	KCA			Réclamation avec coûts associés	soldé	oui	24570.76€
+Moyen	Sprinkler Viking France S.à r.l.	FRA-19-2025		Produit endommagé		05/11/2025	EMHA1-3X4CPS	Monitor 1HW ASO 1S 3x4" CS PN1 6 4000 Re	VIKING			Réclamation simple	soldé	non	6000
+Moyen	Sprinkler Viking France S.à r.l.	FRA-20-2025		Produit defectueux		14/11/2025	VMT25X4P	Mon Tiller 2.5x4" PN16 250/350 /500 GPM	KCA			Réclamation simple	soldé	oui	2000€
+Faible	Sprinkler Viking France S.à r.l.	FRA-21-2025		Produit defectueux		18/11/2025	TL3D-INDICATOR	Turbo-Lux 3 Digital indicator	VIKING			Réclamation simple	soldé	non	888,17
+Moyen	Sprinkler Viking France S.à r.l.	FRA-22-2025		Produit endommagé		18/11/2025	VFTV1100GF	1100G Vert Blad Tank PED ULFM 12bar	KCA			Réclamation simple	soldé	non	32169,15€
+Moyen	Sprinkler Viking France S.à r.l.	FRA-23-2025		Produit defectueux		02/12/2025	EFTV04000	Vertical Bladder Tank 4000L PE D	VIKING			Réclamation simple	soldé	non	8-15 KEUR  depending if concentrate is damaged
+Faible	Sprinkler Viking France S.à r.l.	FRA-24-2025		Produit defectueux		01/12/2025	848018	Solenoid valve 3/2 ways-VMX 24V/DC	MINIMAX			Réclamation simple	soldé	oui	161.24€
+Moyen	Sprinkler Viking France S.à r.l.	FRA-25-2026		Autre		06/02/2026	EMHA1-3X4CPS	Monitor 1HW ASO 1S 3x4" CS PN1 6 4000 Re	VIKING			Réclamation simple	soldé	non	9802.83 €
+Faible	Sprinkler Viking France S.à r.l.	FRA-26-2026		Produit defectueux		04/03/2026	FF416DAI	Pressure Switch FF4-16 VdS DAI	VIKING			Réclamation simple	soldé	oui	108,77
+Moyen	Sprinkler Viking France S.à r.l.	FRA-27-2026		Produit defectueux		18/03/2026	BVW-1-250	Waf BFV BVW-1  17bar/250psi 10"/DN250 FF	VIKING			Réclamation simple	soldé	oui	223,45
+Moyen	Sprinkler Viking France S.à r.l.	FRA-28-2026		Fuite		15/04/2026	VK-ST-042034BP2	VK-ST Sprinkler Tee 42.4xDN25 BSP P RED	VIKING			Réclamation simple	soldé	oui	2,41 + 595
+Moyen	Sprinkler Viking France S.à r.l.	FRA-29-2026		Transport		30/04/2026	VFTH1400GF	1400G Hor Blad Tank PED ULFM 1 2bar	KCA			Réclamation simple	Rejeté		cost 11761,83
+Moyen	Sprinkler Viking France S.à r.l.	FRA-30-2026		Produit defectueux		01/06/2026	A/DRV1-4GG-A	DRV-1 4"/DN100 Dry valve with GG 114mm U	VIKING			Réclamation simple	soldé	non	3613,13
+Faible	Sprinkler Viking France S.à r.l.	FRA-31-2026		Produit endommagé		08/07/2026	BVW-1-200	Waf BFV BVW-1  21bar/300psi 8"/DN200 FF	VIKING			Réclamation simple	traitement en cours	oui	224
+Faible	Sprinkler Viking France S.à r.l.	FRA-32-2026		Produit defectueux		14/09/2026	A/DRV1-6GG168-A	DRV-1 6"/DN150 Dry valve with GG 168mm U	VIKING			Réclamation simple	soldé	oui	"1978,21
+"
+Moyen	Sprinkler Viking France S.à r.l.	FRA-33-2026		Fuite		08/10/2026	23878AB	VK3521 K115 QR PD BR 68 3/4"	VIKING			Réclamation avec dégât des eaux	traitement en cours	non	TBC
+Fort	Sprinkler Viking France S.à r.l.	FRA-34-2026		Activaton		13/10/2026	19017AC	Sprinkler K17 ESFR Threaded 74°C 36,5"BS	VIKING			Réclamation avec dégât des eaux	traitement en cours	non	802,08

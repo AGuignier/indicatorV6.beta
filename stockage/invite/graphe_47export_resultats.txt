@@ -1,0 +1,10 @@
+Programme	Nombre_de_taches
+"0105 - Actions suite à controles qualité"	9
+"0204 - Actions suite à contrôles réglementaires"	6
+"010Z – Autres actions qualité"	6
+"0101 - Actions suite à revues et audits"	6
+	6
+"0304 - Actions suite à contrôle réglementaire"	3
+"0202 - Actions suite à accidents/ événements/ situations dangereuses"	3
+"0201 - Actions du document Unique"	3
+"0102 - Actions suite à non-conformités"	3

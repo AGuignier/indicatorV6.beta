@@ -1,0 +1,10 @@
+SELECT
+    Programme,
+    Nombre_de_taches,
+    COUNT(*) AS total_taches
+FROM
+    donnees
+GROUP BY
+    Programme
+ORDER BY
+    total_taches DESC;

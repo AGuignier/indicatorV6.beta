@@ -1,0 +1,4 @@
+SELECT Priorité, Site, COUNT(*) AS Nombre_Réclamations
+FROM donnees
+GROUP BY Priorité, Site
+ORDER BY Nombre_Réclamations DESC

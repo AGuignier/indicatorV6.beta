@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prévisualisation de la Présentation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .presentation-title {
+            font-size: 36px;
+            color: #2c3e50;
+            margin: 20px 0;
+            text-align: center;
+            width: 100%;
+        }
+
+        .slide-container {
+            width: 80%;
+            max-width: 1000px;
+            margin-bottom: 30px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            page-break-after: always;
+        }
+
+        .slide-image {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .slide-comment {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .slide-footer {
+            font-size: 14px;
+            color: #666;
+            text-align: right;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .generate-ppt-button {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 30px 0;
+        }
+
+        .generate-ppt-button:hover {
+            background-color: #0b7dda;
+        }
+
+        @media print {
+            .slide-container {
+                box-shadow: none;
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Titre de la présentation -->
+    <h1 class="presentation-title">Titre de la Présentation</h1>
+
+    <!-- Slides -->
+    <div class="slide-container">
+        <h2>Slide 1: Titre du premier slide</h2>
+        <img src="https://via.placeholder.com/1000x500?text=Graphe+1" alt="Graphe 1" class="slide-image">
+        <div class="slide-comment">
+            Commentaire pour le graphe 1 : Voici une description détaillée du premier graphe.
+        </div>
+        <div class="slide-footer">
+            Pied de page - Slide 1
+        </div>
+    </div>
+
+    <div class="slide-container">
+        <h2>Slide 2: Titre du deuxième slide</h2>
+        <img src="https://via.placeholder.com/1000x500?text=Graphe+2" alt="Graphe 2" class="slide-image">
+        <div class="slide-comment">
+            Commentaire pour le graphe 2 : Voici une description détaillée du deuxième graphe.
+        </div>
+        <div class="slide-footer">
+            Pied de page - Slide 2
+        </div>
+    </div>
+
+    <div class="slide-container">
+        <h2>Slide 3: Titre du troisième slide</h2>
+        <img src="https://via.placeholder.com/1000x500?text=Graphe+3" alt="Graphe 3" class="slide-image">
+        <div class="slide-comment">
+            Commentaire pour le graphe 3 : Voici une description détaillée du troisième graphe.
+        </div>
+        <div class="slide-footer">
+            Pied de page - Slide 3
+        </div>
+    </div>
+
+    <!-- Bouton pour générer le PPT -->
+    <button class="generate-ppt-button" onclick="generatePPT()">
+        <i class="fas fa-file-powerpoint"></i> Générer le PowerPoint
+    </button>
+
+    <!-- Inclure PptxGenJS pour générer le PPT -->
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+    <script>
+        // Fonction pour générer le PPT
+        function generatePPT() {
+            const pptx = new PptxGenJS();
+
+            // Récupérer tous les slides
+            const slides = document.querySelectorAll('.slide-container');
+
+            slides.forEach((slide, index) => {
+                // Ajouter une nouvelle slide au PPT
+                const pptSlide = pptx.addSlide();
+
+                // Récupérer le titre du slide
+                const title = slide.querySelector('h2').textContent;
+                pptSlide.addText(title, { x: 0, y: 0.5, w: 10, h: 0.5, fontSize: 24, bold: true, align: 'center' });
+
+                // Récupérer l'image du graphe
+                const img = slide.querySelector('.slide-image');
+                if (img) {
+                    pptSlide.addImage({
+                        path: img.src,
+                        x: 0.5,
+                        y: 1.2,
+                        w: 9,
+                        h: 4.5
+                    });
+                }
+
+                // Récupérer le commentaire
+                const comment = slide.querySelector('.slide-comment').textContent;
+                pptSlide.addText(comment, { x: 0.5, y: 6, w: 9, h: 1, fontSize: 14, align: 'left' });
+
+                // Récupérer le pied de page
+                const footer = slide.querySelector('.slide-footer').textContent;
+                pptSlide.addText(footer, { x: 0, y: 7.5, w: 10, h: 0.3, fontSize: 12, align: 'right', color: '888888' });
+            });
+
+            // Générer et télécharger le PPT
+            pptx.writeFile('MaPrésentation.pptx');
+        }
+    </script>
+</body>
+</html>
