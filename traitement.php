@@ -58,11 +58,16 @@ function mistralCall(string $prompt): string {
         'temperature' => 0.1,
     ];
 
+    $jsonPayload = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($jsonPayload === false) {
+        fail('Erreur d’encodage JSON de la requête Mistral : ' . json_last_error_msg(), 400);
+    }
+
     $ch = curl_init($apiUrl);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode($payload),
+        CURLOPT_POSTFIELDS => $jsonPayload,
         CURLOPT_HTTPHEADER => [
             'Content-Type: application/json',
             'Authorization: Bearer ' . $apiKey,
