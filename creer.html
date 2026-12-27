@@ -138,6 +138,58 @@
         .file-inline-btn:hover {
             background-color: #eafaf1;
         }
+
+        .import-popup {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 9999;
+        }
+
+        .import-popup.show {
+            display: flex;
+        }
+
+        .import-popup-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 24px 28px;
+            text-align: center;
+            max-width: 360px;
+        }
+
+        .import-popup-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: #eafaf1;
+            color: #27ae60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .import-popup-text {
+            color: var(--text-color);
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .import-popup-close {
+            padding: 8px 18px;
+            border: none;
+            border-radius: var(--border-radius);
+            background: #27ae60;
+            color: #ffffff;
+            cursor: pointer;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -194,6 +246,14 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
         
     </div>
 
+    <div id="importPopup" class="import-popup" role="dialog" aria-modal="true" aria-labelledby="importPopupText">
+        <div class="import-popup-card">
+            <div class="import-popup-icon" aria-hidden="true">🪄</div>
+            <div id="importPopupText" class="import-popup-text"></div>
+            <button type="button" id="importPopupClose" class="import-popup-close">OK</button>
+        </div>
+    </div>
+
     <script>
         function afficherResultat() {
             var xhr = new XMLHttpRequest();
@@ -208,6 +268,35 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
             xhr.send();
         }
 
+        const importPopup = document.getElementById('importPopup');
+        const importPopupText = document.getElementById('importPopupText');
+        let importPopupTimer = null;
+
+        function hideImportPopup() {
+            importPopup.classList.remove('show');
+            if (importPopupTimer !== null) {
+                clearTimeout(importPopupTimer);
+                importPopupTimer = null;
+            }
+        }
+
+        function showImportPopup(count) {
+            const label = count > 1 ? ' lignes importées avec succès' : ' ligne importée avec succès';
+            importPopupText.textContent = count + label;
+            importPopup.classList.add('show');
+            if (importPopupTimer !== null) {
+                clearTimeout(importPopupTimer);
+            }
+            importPopupTimer = setTimeout(hideImportPopup, 3500);
+        }
+
+        document.getElementById('importPopupClose').addEventListener('click', hideImportPopup);
+        importPopup.addEventListener('click', function (event) {
+            if (event.target === importPopup) {
+                hideImportPopup();
+            }
+        });
+
         const dataFileInput = document.getElementById('data_file');
         dataFileInput.addEventListener('change', function () {
             const file = this.files && this.files[0];
@@ -217,7 +306,13 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
 
             const reader = new FileReader();
             reader.onload = function (event) {
-                document.getElementById('data').value = event.target.result;
+                const content = String(event.target.result || '');
+                document.getElementById('data').value = content;
+                const lines = content.split(/\r\n|\r|\n/).filter(function (line) {
+                    return line.trim() !== '';
+                });
+                const importedCount = Math.max(lines.length - 1, 0);
+                showImportPopup(importedCount);
                 dataFileInput.value = '';
             };
             reader.onerror = function () {
