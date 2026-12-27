@@ -51,7 +51,7 @@ function mistralCall(string $prompt): string {
     global $apiUrl, $apiKey;
 
     $payload = [
-        'model' => 'mistral-tiny',
+        'model' => 'mistral-5-flash',
         'messages' => [
             ['role' => 'user', 'content' => $prompt],
         ],
