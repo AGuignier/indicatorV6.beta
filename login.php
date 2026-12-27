@@ -8,7 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $password = $_POST['password'];
 
     // Requête pour vérifier l'utilisateur
-    $sql = "SELECT id, nom, email, mot_de_passe FROM utilisateurs WHERE email = ?";
+    $sql = "SELECT id, nom, email, mot_de_passe, client_id FROM utilisateurs WHERE email = ?";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $email);
     $stmt->execute();
@@ -19,8 +19,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // Vérifie le mot de passe
         if (password_verify($password, $user['mot_de_passe'])) {
             // Démarre la session
-            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_id'] = (int)$user['id'];
             $_SESSION['user_nom'] = $user['nom'];
+            $_SESSION['client_id'] = (int)$user['client_id'];
 
             // Redirige vers index.php après une connexion réussie
             header("Location: index.php");
@@ -34,7 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         echo "<script>alert('Utilisateur non trouvé ou email incorrect.'); window.location.href='login.html';</script>";
     }
 } else {
-    // Si la page est accédée directement sans soumission de formulaire
+    // Si la page est accédée directement sans soumission du formulaire
     header("Location: login.html");
     exit();
 }
