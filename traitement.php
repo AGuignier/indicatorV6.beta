@@ -51,7 +51,7 @@ function mistralCall(string $prompt): string {
     global $apiUrl, $apiKey;
 
     $payload = [
-        'model' => 'mistral-5-flash',
+        'model' => 'mistral-small-latest',
         'messages' => [
             ['role' => 'user', 'content' => $prompt],
         ],
@@ -82,7 +82,17 @@ function mistralCall(string $prompt): string {
 
     $result = json_decode((string)$response, true);
     if ($status >= 400 || !is_array($result)) {
-        fail('Réponse Mistral invalide (HTTP ' . $status . ').', 502);
+        $apiMessage = '';
+        if (is_array($result)) {
+            if (isset($result['message']) && is_string($result['message'])) {
+                $apiMessage = $result['message'];
+            } elseif (isset($result['error']) && is_array($result['error']) && isset($result['error']['message'])) {
+                $apiMessage = (string)$result['error']['message'];
+            } elseif (isset($result['error']) && is_string($result['error'])) {
+                $apiMessage = $result['error'];
+            }
+        }
+        fail('Réponse Mistral invalide (HTTP ' . $status . ') ' . substr($apiMessage, 0, 300), 502);
     }
 
     return (string)($result['choices'][0]['message']['content'] ?? '');
