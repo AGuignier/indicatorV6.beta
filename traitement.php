@@ -6,7 +6,35 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/init.php';
 require_once __DIR__ . '/db_connect.php';
 
+$progressStream = (isset($_POST['progress']) && $_POST['progress'] === '1');
+if ($progressStream) {
+    header('Content-Type: application/x-ndjson; charset=utf-8');
+    header('Cache-Control: no-cache, no-transform');
+    header('X-Accel-Buffering: no');
+    while (ob_get_level() > 0) {
+        ob_end_flush();
+    }
+}
+
+function emitEvent(string $type, array $data = []): void {
+    global $progressStream;
+    if (!$progressStream) {
+        return;
+    }
+    echo json_encode(array_merge(['type' => $type], $data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
+    flush();
+}
+
+function progressStep(string $step, string $status, string $message = ''): void {
+    emitEvent('progress', ['step' => $step, 'status' => $status, 'message' => $message]);
+}
+
 function fail(string $message, int $status = 400): void {
+    global $progressStream;
+    if ($progressStream) {
+        emitEvent('error', ['message' => $message, 'status' => $status]);
+        exit;
+    }
     http_response_code($status);
     header('Content-Type: text/plain; charset=utf-8');
     exit($message);
@@ -229,7 +257,9 @@ if ($donnees === '' || $question === '') {
     fail('Les champs data et question sont obligatoires.');
 }
 
+progressStep('import', 'running');
 [$db, $columns, $rowCount] = importDataToSqlite($donnees);
+progressStep('import', 'done', $rowCount . ' lignes importées');
 
 $sample = $db->query('SELECT * FROM donnees LIMIT 3')->fetchAll(PDO::FETCH_ASSOC);
 $columnListForPrompt = implode(', ', array_map(
@@ -246,8 +276,11 @@ $sqlPrompt = "Tu génères une seule requête SQL SQLite SELECT en lecture seule
     . "Utilise uniquement la table donnees et ses colonnes. Pour un comptage, utilise COUNT(*) avec GROUP BY. "
     . "N'utilise aucune autre table.";
 
+progressStep('sql', 'running');
 $sql = validateSelectSql(mistralCall($sqlPrompt));
+progressStep('sql', 'done', $sql);
 
+progressStep('execute', 'running');
 try {
     $rows = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
@@ -257,6 +290,7 @@ try {
 if (count($rows) === 0) {
     fail('La requête SQL ne retourne aucune valeur.', 422);
 }
+progressStep('execute', 'done', count($rows) . ' valeurs calculées');
 
 $valeursJson = json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 if ($valeursJson === false) {
@@ -264,6 +298,7 @@ if ($valeursJson === false) {
 }
 $valuesTsv = rowsToDelimited($rows, "\t");
 
+progressStep('store', 'running');
 try {
     $pdo = new PDO(
         "mysql:host=$servername;dbname=$dbname;charset=utf8mb4",
@@ -321,6 +356,7 @@ try {
     ]);
 
     $pdo->commit();
+    progressStep('store', 'done');
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
@@ -344,12 +380,14 @@ $graphPrompt = "La requête SQL a déjà été exécutée sur les données. Ne r
     . "Produis uniquement une page HTML + JavaScript autonome qui affiche le graphe demandé à partir de ces valeurs. "
     . "Pas de markdown, pas d'explication, pas de nouvelle requête SQL.";
 
+progressStep('graph', 'running');
 $graphHtml = extractHtml(mistralCall($graphPrompt));
 if ($graphHtml === '') {
     fail('Mistral n’a retourné aucun HTML de graphe.', 502);
 }
+progressStep('graph', 'done');
 
-header('Content-Type: text/html; charset=utf-8');
+ob_start();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -369,3 +407,12 @@ header('Content-Type: text/html; charset=utf-8');
     <?= $graphHtml ?>
 </body>
 </html>
+<?php
+$finalHtml = ob_get_clean();
+if ($progressStream) {
+    emitEvent('result', ['html' => $finalHtml]);
+    exit;
+}
+header('Content-Type: text/html; charset=utf-8');
+echo $finalHtml;
+?>

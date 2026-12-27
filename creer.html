@@ -190,6 +190,61 @@
             cursor: pointer;
             font-weight: 600;
         }
+        .progress-panel {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border: 1px solid #dfe6ee;
+            border-radius: var(--border-radius);
+            background: #f8fafc;
+        }
+
+        .progress-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .progress-steps {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .progress-steps li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+            color: #777777;
+            font-size: 0.95rem;
+        }
+
+        .progress-steps li .step-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        .progress-steps li.running {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .progress-steps li.done {
+            color: #27ae60;
+        }
+
+        .progress-steps li.error {
+            color: #c0392b;
+            font-weight: 600;
+        }
+
+        .progress-step-message {
+            display: block;
+            margin-left: 28px;
+            color: #666666;
+            font-size: 0.8rem;
+            font-weight: 400;
+        }
     </style>
 </head>
 <body>
@@ -239,6 +294,16 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
                 </div>
                 <input type="submit" value="Envoyer" >
             </form>
+            <div id="progressPanel" class="progress-panel" style="display: none;">
+                <div class="progress-title">Traitement en cours…</div>
+                <ul class="progress-steps" id="progressSteps">
+                    <li data-step="import"><span class="step-icon">○</span><span>Import des données dans SQLite</span></li>
+                    <li data-step="sql"><span class="step-icon">○</span><span>Génération de la requête SQL par Mistral</span></li>
+                    <li data-step="execute"><span class="step-icon">○</span><span>Exécution de la requête et calcul des valeurs</span></li>
+                    <li data-step="store"><span class="step-icon">○</span><span>Enregistrement de la requête et des valeurs</span></li>
+                    <li data-step="graph"><span class="step-icon">○</span><span>Génération du graphe par Mistral</span></li>
+                </ul>
+            </div>
 
 
         </div>
@@ -320,6 +385,133 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
                 dataFileInput.value = '';
             };
             reader.readAsText(file, 'UTF-8');
+        });
+
+        const progressPanel = document.getElementById('progressPanel');
+        const progressSteps = document.getElementById('progressSteps');
+        const createForm = document.querySelector('form[action="traitement.php"]');
+        const submitButton = createForm.querySelector('input[type="submit"]');
+
+        function setStepState(step, state, message) {
+            const item = progressSteps.querySelector('li[data-step="' + step + '"]');
+            if (!item) {
+                return;
+            }
+            item.classList.remove('running', 'done', 'error');
+            if (state) {
+                item.classList.add(state);
+            }
+            const icon = item.querySelector('.step-icon');
+            if (icon) {
+                icon.textContent = state === 'done' ? '✓' : state === 'running' ? '⟳' : state === 'error' ? '✗' : '○';
+            }
+            if (message) {
+                let msg = item.querySelector('.progress-step-message');
+                if (!msg) {
+                    msg = document.createElement('span');
+                    msg.className = 'progress-step-message';
+                    item.appendChild(msg);
+                }
+                msg.textContent = message;
+            }
+        }
+
+        function resetProgress() {
+            progressSteps.querySelectorAll('li').forEach(function (item) {
+                item.classList.remove('running', 'done', 'error');
+                const icon = item.querySelector('.step-icon');
+                if (icon) {
+                    icon.textContent = '○';
+                }
+                const msg = item.querySelector('.progress-step-message');
+                if (msg) {
+                    msg.remove();
+                }
+            });
+        }
+
+        function markRunningStepsAsError() {
+            progressSteps.querySelectorAll('li.running').forEach(function (item) {
+                item.classList.remove('running');
+                item.classList.add('error');
+                const icon = item.querySelector('.step-icon');
+                if (icon) {
+                    icon.textContent = '✗';
+                }
+            });
+        }
+
+        createForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!createForm.reportValidity()) {
+                return;
+            }
+
+            resetProgress();
+            progressPanel.style.display = 'block';
+            submitButton.disabled = true;
+
+            const formData = new FormData(createForm);
+            formData.append('progress', '1');
+
+            try {
+                const response = await fetch(createForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                const contentType = response.headers.get('Content-Type') || '';
+                if (!response.ok || !contentType.includes('application/x-ndjson') || !response.body) {
+                    const text = await response.text();
+                    throw new Error(text.slice(0, 800) || ('HTTP ' + response.status));
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) {
+                        break;
+                    }
+                    buffer += decoder.decode(value, { stream: true });
+
+                    let newlineIndex;
+                    while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+                        const line = buffer.slice(0, newlineIndex).trim();
+                        buffer = buffer.slice(newlineIndex + 1);
+                        if (!line) {
+                            continue;
+                        }
+
+                        let message;
+                        try {
+                            message = JSON.parse(line);
+                        } catch (e) {
+                            continue;
+                        }
+
+                        if (message.type === 'progress') {
+                            setStepState(message.step, message.status, message.message);
+                        } else if (message.type === 'error') {
+                            throw new Error(message.message || 'Erreur serveur');
+                        } else if (message.type === 'result') {
+                            document.open();
+                            document.write(message.html);
+                            document.close();
+                            return;
+                        }
+                    }
+                }
+
+                throw new Error('Réponse incomplète du serveur.');
+            } catch (error) {
+                markRunningStepsAsError();
+                alert('Erreur pendant le traitement : ' + error.message);
+                submitButton.disabled = false;
+            }
         });
     </script>
 </body>
