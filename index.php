@@ -55,7 +55,7 @@ try {
         <!-- En-tête principal -->
         <div class="header">
             <h1>Tableau de bord</h1>
-            <button class="btn" id="createGraphBtn" onclick="window.location.href='creer.php?mode=creation'">
+            <button class="btn" id="createGraphBtn" onclick="window.open('creer.html')">
                 <i class="fas fa-plus"></i> Créer un graphique
             </button>
         </div>

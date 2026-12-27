@@ -3,95 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Indicator - Créer un graphe</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="styles.css" />
+    <title>Analyse de fichier Excel</title>
     <style>
-        .form-card {
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            padding: 25px;
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --background-color: #f9f9f9;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --border-radius: 10px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .container {
             max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
         }
 
-        .form-card h2 {
-            color: var(--dark);
-            font-size: 1.25rem;
-            font-weight: 500;
-            margin: 22px 0 12px;
+        .card {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-bottom: 25px;
         }
 
-        .form-card h2:first-child {
+        .card h2 {
+            color: var(--primary-color);
             margin-top: 0;
+            margin-bottom: 20px;
         }
 
         .form-group {
             margin-bottom: 20px;
         }
 
-        .form-group label {
+        label {
             display: block;
             margin-bottom: 8px;
-            font-weight: 500;
-            color: var(--dark);
+            font-weight: 600;
         }
 
-        .form-group textarea {
+        input[type="file"],
+        textarea,
+        input[type="submit"] {
             width: 100%;
             padding: 12px;
             border: 1px solid #ddd;
-            border-radius: 5px;
-            font: inherit;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+        }
+
+        textarea {
             resize: vertical;
+            min-height: 100px;
         }
 
-        .file-inline {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 8px;
+        input[type="submit"] {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
         }
 
-        .file-inline-text {
-            font-size: 0.85rem;
-            color: var(--gray);
+        input[type="submit"]:hover {
+            background-color: #2980b9;
         }
 
-        .file-inline-btn {
-            padding: 6px 12px;
-            font-size: 0.85rem;
+        .csv-card input[type="submit"] {
+            background-color: var(--secondary-color);
         }
 
-        .file-input {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            border: 0;
+        .csv-card input[type="submit"]:hover {
+            background-color: #27ae60;
+        }
+
+        .question-card input[type="submit"] {
+            background-color: var(--secondary-color);
+        }
+
+        #resultat {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            min-height: 150px;
+            background-color: var(--card-color);
+            box-shadow: var(--box-shadow);
+            margin-top: 20px;
         }
     </style>
 </head>
 <body>
     <div class="sidebar">
-        <?php include 'menu.php'; ?>
+        
+         
+           <?php include 'menu.php'; ?>
+        
+               
+
     </div>
-
+    
     <div class="main-content">
-        <div class="header">
-            <h1>Créer un graphe</h1>
-        </div>
+        <h1>Outil d'Analyse de Données</h1>
 
-        <div class="form-card">
+
+        <div class="card question-card">
+            <h2>Coller votre jeu de données</h2>
             <form action="mistral2.php" method="post">
-                <h2>Coller votre jeu de données</h2>
                 <div class="form-group">
-                    <label for="data">Donnée :</label>
-                    <textarea id="data" name="data" rows="10">Nom	Numéro d'ordre	Programme
+                      <label for="data">donnée :</label>
+                       <textarea id="data" name="data" rows="10" >
+                        Nom	Numéro d'ordre	Programme
 action 1	APIA-1	010Z – Autres actions qualité
 Action 2	APIA-9	0101 - Actions suite à revues et audits
 Action 22	APIA-17	010Z – Autres actions qualité
@@ -106,45 +147,43 @@ Actkon mise à la terre equipement 1	APIA-7	0204 - Actions suite à contrôles r
 Controle températures entrepot	APIA-4	0201 - Actions du document Unique
 ecart 1 : mettre à la terre l'équipement xx	APIA-3	0204 - Actions suite à contrôles réglementaires
 Formation à refaire	APIA-5	0202 - Actions suite à accidents/ événements/ situations dangereuses
-machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire</textarea>
-                    <div class="file-inline">
-                        <span class="file-inline-text">ou charger fichier</span>
-                        <label for="data_file" class="btn file-inline-btn">Charger fichier</label>
-                        <input type="file" id="data_file" class="file-input" accept=".txt,.csv,.tsv,.tab,.json,.md">
-                    </div>
-                </div>
+machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
 
-                <h2>Quel graphe souhaitez-vous ?</h2>
+                       </textarea>
+                          
+                </div>
+            
+      
+            <h2>Quel graphe souhaitez vous</h2>
                 <div class="form-group">
-                    <label for="question">Description de mon graphe :</label>
-                    <textarea id="question" name="question" rows="4" required>Donne moi un histogramme avec le nombre de taches par programme</textarea>
-                </div>
+                    <label for="question">Description de mon graphe  :</label>
+                    <textarea id="question" name="question" rows="4" required>
+                        Donne moi un histogramme avec le nombre de taches par programme
 
-                <input type="submit" class="btn" value="Envoyer">
+                    </textarea>
+                </div>
+                <input type="submit" value="Envoyer" >
             </form>
+
+
         </div>
+
+        
     </div>
 
     <script>
-        const dataFileInput = document.getElementById('data_file');
-
-        dataFileInput.addEventListener('change', function () {
-            const file = this.files && this.files[0];
-            if (!file) {
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function (event) {
-                document.getElementById('data').value = event.target.result;
-                dataFileInput.value = '';
+        function afficherResultat() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", "mistral2.php", true);
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    document.getElementById("resultat").value = xhr.responseText;
+                } else {
+                    alert("Erreur lors de la récupération des données.");
+                }
             };
-            reader.onerror = function () {
-                alert('Impossible de lire ce fichier.');
-                dataFileInput.value = '';
-            };
-            reader.readAsText(file, 'UTF-8');
-        });
+            xhr.send();
+        }
     </script>
 </body>
 </html>
