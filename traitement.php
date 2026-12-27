@@ -218,6 +218,17 @@ function extractHtml(string $text): string {
     return $text;
 }
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Location: creer.html');
+    exit;
+}
+
+$donnees = trim((string)($_POST['data'] ?? ''));
+$question = trim((string)($_POST['question'] ?? ''));
+if ($donnees === '' || $question === '') {
+    fail('Les champs data et question sont obligatoires.');
+}
+
 [$db, $columns, $rowCount] = importDataToSqlite($donnees);
 
 $sample = $db->query('SELECT * FROM donnees LIMIT 3')->fetchAll(PDO::FETCH_ASSOC);
