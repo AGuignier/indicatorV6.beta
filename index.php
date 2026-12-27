@@ -232,7 +232,9 @@ try {
                             <p>\${graph.description}</p>
                         </div>
                         <div class="graph-card-image">
-                            <i class="fas \${iconMap[graph.type_graphe] || 'fa-chart-bar'} fa-3x"></i>
+                            \${graph.lien_imagegraph
+                                ? `<img src="\${cheminVersUrl(graph.lien_imagegraph)}" alt="Graphique" style="width:250px;height:auto;cursor:pointer;" onclick="executerGraphe('\${graph.lien_execution}')" title="Cliquer pour exécuter">`
+                                : `<i class="fas \${iconMap[graph.type_graphe] || 'fa-chart-bar'} fa-3x" style="cursor:pointer;" onclick="executerGraphe('\${graph.lien_execution}')" title="Cliquer pour exécuter"></i>`}
                         </div>
                         <div class="graph-card-footer">
                             <button class="btn" onclick="executerGraphe('\${graph.lien_execution}')">Exécuter</button>

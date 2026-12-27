@@ -86,65 +86,47 @@ $chainehtml3;
   <script>
 
 function enregistrer() {
-    // Demander le nom de l'utilisateur et la description
-    let nomUtilisateur = prompt("Veuillez entrer le nom :");
+    let titre = prompt("Nom du graphe :");
     let description = prompt("Description :");
-
-    if (!nomUtilisateur || nomUtilisateur.trim() === "") {
+    if (!titre || titre.trim() === "") {
         alert("Aucun nom saisi. Annulation.");
         return;
     }
 
-    // Récupérer les données nécessaires
-    let contenuPage = document.documentElement.outerHTML;
-    
-    
-    // Préparer les données pour l'envoi
-    let paramsPage = new URLSearchParams();
-    paramsPage.append('nomfichier', nomUtilisateur.trim());
-    paramsPage.append('contenu', contenuPage);
+    let html = document.documentElement.outerHTML;
+    let dataEl = document.getElementById('donnees') || document.getElementById('data');
+    let data = dataEl ? (dataEl.value !== undefined ? dataEl.value : dataEl.textContent) : '';
+    let image = '';
+    let canvas = document.querySelector('canvas');
+    if (canvas) {
+        try {
+            image = canvas.toDataURL('image/png');
+        } catch (e) {
+            image = '';
+        }
+    }
 
-    
-    let paramsBase = new URLSearchParams();
-    paramsBase.append('nomUtilisateur', nomUtilisateur.trim());
-    paramsBase.append('description', description);
+    let params = new URLSearchParams();
+    params.append('titre', titre.trim());
+    params.append('description', description || '');
+    params.append('data', data || '');
+    params.append('html', html);
+    params.append('image', image);
 
-
-     paramsBase.append('data', document.getElementById("donnees"));
-    paramsBase.append('typeGraphe', 'type de graphe demandé"');
- 
-    
-    // Envoyer le contenu HTML à enregistrer_page.php
-    fetch('enregistrer_page.php', {
+    fetch('save_graph_resources.php', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: paramsPage.toString()
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString()
     })
-    .then(response => response.text())
-    .then(resultat => {
-        console.log("Réponse de enregistrer_page.php :", resultat);
+    .then(async response => {
+        let result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || 'Erreur sauvegarde');
+        }
+        alert('Graphe enregistré : ' + result.id);
+        window.location.href = 'mesgraphes.php';
     })
-    .catch(error => {
-        console.error('Erreur lors de l\'envoi à enregistrer_page.php:', error);
-    });
-
-    // Envoyer les données du graphe à enregistrer_base.php
-    fetch('enregistrer_base.php', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: paramsBase.toString()
-    })
-    .then(response => response.text())
-    .then(resultat => {
-        alert(resultat);
-    })
-    .catch(error => {
-        console.error('Erreur lors de l\'envoi à enregistrer_base.php:', error);
-    }); 
+    .catch(error => alert('Erreur lors de l’enregistrement : ' + error.message));
 }
 </script>
 
