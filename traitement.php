@@ -7,6 +7,12 @@ require_once __DIR__ . '/init.php';
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/storage.php';
 
+$currentUserId = (int)($_SESSION['user_id'] ?? 0);
+if ($currentUserId <= 0) {
+    header('Location: login.html');
+    exit;
+}
+
 $progressStream = (isset($_POST['progress']) && $_POST['progress'] === '1');
 if ($progressStream) {
     header('Content-Type: application/x-ndjson; charset=utf-8');
@@ -331,6 +337,9 @@ try {
     ];
     if (in_array('question', $graphColumns, true)) {
         $insertData['question'] = $question;
+    }
+    if (in_array('utilisateur', $graphColumns, true)) {
+        $insertData['utilisateur'] = $currentUserId;
     }
 
     $insertColumns = array_keys($insertData);
