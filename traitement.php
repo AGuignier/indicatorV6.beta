@@ -389,6 +389,8 @@ $graphPrompt = "La requête SQL a déjà été exécutée sur les données. Ne r
     . "Valeurs résultantes (TSV, première ligne = colonnes) :\n" . $valuesTsv . "\n"
     . "Produis uniquement une page HTML + JavaScript autonome qui affiche le graphe demandé à partir de ces valeurs. "
     . "N'affiche aucun tableau de valeurs en bas de page. "
+    . "Correspondances obligatoires : « secteur », « secteurs », « camembert », « pie » => diagramme en secteurs avec pourcentages ; « histogramme », « barres » => barres verticales ; « courbe », « ligne » => courbe ; « aire » => aire. "
+    . "Si la demande contient « secteur » ou « camembert », tu DOIS produire un pie chart, jamais un histogramme. "
     . "Pas de markdown, pas d'explication, pas de nouvelle requête SQL.";
 
 progressStep('graph', 'running');
