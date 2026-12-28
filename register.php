@@ -6,9 +6,10 @@ $prenom = trim($_POST['prenom'] ?? '');
 $nom = trim($_POST['nom'] ?? '');
 $email = strtolower(trim($_POST['email'] ?? ''));
 $password = $_POST['password'] ?? '';
+$clientNom = trim($_POST['client_nom'] ?? '');
 
 // Validation des champs obligatoires
-if (empty($email) || empty($prenom) || empty($nom) || empty($password)) {
+if (empty($email) || empty($prenom) || empty($nom) || empty($password) || empty($clientNom)) {
     header("Location: register.html?error=empty_fields");
     exit();
 }
@@ -32,19 +33,28 @@ $stmt_check->close();
 // 2. Hachage sécurisé du mot de passe
 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-// 3. Insertion du nouvel utilisateur dans la base de données
-$sql_insert = "INSERT INTO utilisateurs (email, prenom, nom, mot_de_passe) VALUES (?, ?, ?, ?)";
-$stmt_insert = $conn->prepare($sql_insert);
-$stmt_insert->bind_param("ssss", $email, $prenom, $nom, $hashed_password);
+// 3. Création du client puis de l'utilisateur dans une transaction
+$conn->begin_transaction();
 
-if ($stmt_insert->execute()) {
+try {
+    $stmtClient = $conn->prepare("INSERT INTO clients (nom) VALUES (?)");
+    $stmtClient->bind_param("s", $clientNom);
+    $stmtClient->execute();
+    $clientId = $conn->insert_id;
+    $stmtClient->close();
+
+    $sql_insert = "INSERT INTO utilisateurs (email, prenom, nom, mot_de_passe, client_id) VALUES (?, ?, ?, ?, ?)";
+    $stmt_insert = $conn->prepare($sql_insert);
+    $stmt_insert->bind_param("ssssi", $email, $prenom, $nom, $hashed_password, $clientId);
+    $stmt_insert->execute();
     $stmt_insert->close();
+
+    $conn->commit();
     $conn->close();
-    // Redirection vers la page de succès
     header("Location: register_success.html");
     exit();
-} else {
-    $stmt_insert->close();
+} catch (Throwable $e) {
+    $conn->rollback();
     $conn->close();
     header("Location: register.html?error=registration_failed");
     exit();

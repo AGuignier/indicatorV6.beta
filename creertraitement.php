@@ -5,6 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/storage.php';
 
 //1 connexion base
 try {
@@ -21,7 +22,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Récupération des données du formulaire
     $donnees_saisies = $_POST['data'] ?? '';
     $question_saisie = $_POST['question'] ?? '';
-    $utilisateur = $_SESSION['user'] ?? 'invite'; 
+    $clientId = (int)($_SESSION['client_id'] ?? 0);
+    $userId = (int)($_SESSION['user_id'] ?? 0);
+    if ($clientId <= 0 || $userId <= 0) {
+        die("Session client/utilisateur manquante. Reconnecte-toi.");
+    }
 
     if (!empty($question_saisie) && !empty($donnees_saisies)) {
         try {
@@ -31,6 +36,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([':question' => $question_saisie]);
             
             $idGraphe = $pdo->lastInsertId();
+
+            $graphColumns = $pdo->query('SHOW COLUMNS FROM graphes')->fetchAll(PDO::FETCH_COLUMN);
+            $attributionSets = [];
+            $attributionParams = [':id' => $idGraphe];
+            if (in_array('client_id', $graphColumns, true)) {
+                $attributionSets[] = 'client_id = :client_id';
+                $attributionParams[':client_id'] = $clientId;
+            }
+            if (in_array('utilisateur_id', $graphColumns, true)) {
+                $attributionSets[] = 'utilisateur_id = :utilisateur_id';
+                $attributionParams[':utilisateur_id'] = $userId;
+            }
+            if ($attributionSets) {
+                $stmtAttribution = $pdo->prepare('UPDATE graphes SET ' . implode(', ', $attributionSets) . ' WHERE id = :id');
+                $stmtAttribution->execute($attributionParams);
+            }
+
             $titre = "graphe_" . $idGraphe;
             
             $stmtUpdate = $pdo->prepare("UPDATE graphes SET titre = :titre WHERE id = :id");
@@ -38,10 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // ÉTAPE 2 : Création du dossier serveur
 
-            $cheminDossier = "stockage/" . $utilisateur . "/graphe_" . $idGraphe;
-            if (!is_dir($cheminDossier)) {
-                mkdir($cheminDossier, 0755, true);
-            }
+            $cheminDossier = graphStorageDir($clientId, $userId, (int)$idGraphe);
 
             // ÉTAPE 3 : Enregistrement du fichier donnees.txt
 
