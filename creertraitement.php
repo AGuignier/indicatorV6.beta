@@ -5,6 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/storage.php';
 
 //1 connexion base
 try {
@@ -21,7 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Récupération des données du formulaire
     $donnees_saisies = $_POST['data'] ?? '';
     $question_saisie = $_POST['question'] ?? '';
-    $utilisateur = $_SESSION['user'] ?? 'invite'; 
+    $userId = (int)($_SESSION['user_id'] ?? 0);
+    if ($userId <= 0) {
+        die("Session utilisateur manquante. Reconnecte-toi.");
+    }
 
     if (!empty($question_saisie) && !empty($donnees_saisies)) {
         try {
@@ -31,6 +35,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([':question' => $question_saisie]);
             
             $idGraphe = $pdo->lastInsertId();
+
+            $graphColumns = $pdo->query('SHOW COLUMNS FROM graphes')->fetchAll(PDO::FETCH_COLUMN);
+            if (in_array('utilisateur', $graphColumns, true)) {
+                $stmtUtilisateur = $pdo->prepare('UPDATE graphes SET utilisateur = :utilisateur WHERE id = :id');
+                $stmtUtilisateur->execute([':utilisateur' => $userId, ':id' => $idGraphe]);
+            }
+
             $titre = "graphe_" . $idGraphe;
             
             $stmtUpdate = $pdo->prepare("UPDATE graphes SET titre = :titre WHERE id = :id");
@@ -38,10 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // ÉTAPE 2 : Création du dossier serveur
 
-            $cheminDossier = "stockage/" . $utilisateur . "/graphe_" . $idGraphe;
-            if (!is_dir($cheminDossier)) {
-                mkdir($cheminDossier, 0755, true);
-            }
+            $cheminDossier = graphStorageDir($userId, (int)$idGraphe);
 
             // ÉTAPE 3 : Enregistrement du fichier donnees.txt
 

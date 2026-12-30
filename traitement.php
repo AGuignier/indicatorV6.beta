@@ -3,8 +3,11 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/init.php';
-require_once __DIR__ . '/db_connect.php';
+$currentUserId = (int)($_SESSION['user_id'] ?? 0);
+if ($currentUserId <= 0) {
+    header('Location: login.html');
+    exit;
+}
 
 $progressStream = (isset($_POST['progress']) && $_POST['progress'] === '1');
 if ($progressStream) {
@@ -15,6 +18,10 @@ if ($progressStream) {
         ob_end_flush();
     }
 }
+
+require_once __DIR__ . '/init.php';
+require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/storage.php';
 
 function emitEvent(string $type, array $data = []): void {
     global $progressStream;
@@ -44,18 +51,23 @@ function mistralCall(string $prompt): string {
     global $apiUrl, $apiKey;
 
     $payload = [
-        'model' => 'mistral-tiny',
+        'model' => 'mistral-small-latest',
         'messages' => [
             ['role' => 'user', 'content' => $prompt],
         ],
         'temperature' => 0.1,
     ];
 
+    $jsonPayload = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($jsonPayload === false) {
+        fail('Erreur d’encodage JSON de la requête Mistral : ' . json_last_error_msg(), 400);
+    }
+
     $ch = curl_init($apiUrl);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode($payload),
+        CURLOPT_POSTFIELDS => $jsonPayload,
         CURLOPT_HTTPHEADER => [
             'Content-Type: application/json',
             'Authorization: Bearer ' . $apiKey,
@@ -75,7 +87,17 @@ function mistralCall(string $prompt): string {
 
     $result = json_decode((string)$response, true);
     if ($status >= 400 || !is_array($result)) {
-        fail('Réponse Mistral invalide (HTTP ' . $status . ').', 502);
+        $apiMessage = '';
+        if (is_array($result)) {
+            if (isset($result['message']) && is_string($result['message'])) {
+                $apiMessage = $result['message'];
+            } elseif (isset($result['error']) && is_array($result['error']) && isset($result['error']['message'])) {
+                $apiMessage = (string)$result['error']['message'];
+            } elseif (isset($result['error']) && is_string($result['error'])) {
+                $apiMessage = $result['error'];
+            }
+        }
+        fail('Réponse Mistral invalide (HTTP ' . $status . ') ' . substr($apiMessage, 0, 300), 502);
     }
 
     return (string)($result['choices'][0]['message']['content'] ?? '');
@@ -331,6 +353,9 @@ try {
     if (in_array('question', $graphColumns, true)) {
         $insertData['question'] = $question;
     }
+    if (in_array('utilisateur', $graphColumns, true)) {
+        $insertData['utilisateur'] = $currentUserId;
+    }
 
     $insertColumns = array_keys($insertData);
     $insertPlaceholders = array_map(
@@ -378,6 +403,9 @@ $graphPrompt = "La requête SQL a déjà été exécutée sur les données. Ne r
     . "Requête déjà exécutée : " . $sql . "\n"
     . "Valeurs résultantes (TSV, première ligne = colonnes) :\n" . $valuesTsv . "\n"
     . "Produis uniquement une page HTML + JavaScript autonome qui affiche le graphe demandé à partir de ces valeurs. "
+    . "N'affiche aucun tableau de valeurs en bas de page. "
+    . "Correspondances obligatoires : « secteur », « secteurs », « camembert », « pie » => diagramme en secteurs avec pourcentages ; « histogramme », « barres » => barres verticales ; « courbe », « ligne » => courbe ; « aire » => aire. "
+    . "Si la demande contient « secteur » ou « camembert », tu DOIS produire un pie chart, jamais un histogramme. "
     . "Pas de markdown, pas d'explication, pas de nouvelle requête SQL.";
 
 progressStep('graph', 'running');
@@ -394,21 +422,141 @@ ob_start();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?></title>
+    <title>Nouveau graphe</title>
+    <style>
+        .topbar { padding: 12px 16px; background: #ffffff; border-bottom: 1px solid #dddddd; font-family: Arial, sans-serif; display: flex; gap: 8px; align-items: center; }
+        .topbar button, .topbar a.btnblue { padding: 8px 14px; background: #007bff; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 14px; }
+        .topbar .secondary { background: #6c757d; }
+        #graph-container table { display: none !important; }
+        #graph-container { max-width: 80vw; max-height: 80vh; margin: 16px auto; overflow: auto; }
+        #graph-container canvas, #graph-container svg, #graph-container img, #graph-container > div {
+            max-width: 80vw !important;
+            max-height: 80vh !important;
+            width: auto !important;
+            height: auto !important;
+            object-fit: contain;
+        }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); align-items: center; justify-content: center; z-index: 9999; }
+        .modal.show { display: flex; }
+        .modal-card { background: #ffffff; padding: 20px; border-radius: 10px; width: 360px; font-family: Arial, sans-serif; }
+        .modal-card input, .modal-card textarea { width: 100%; padding: 8px; margin: 6px 0 12px; border: 1px solid #dddddd; border-radius: 5px; }
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+        .modal-actions button { padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; }
+        #btnConfirmSave { background: #007bff; color: #ffffff; }
+        #btnCancelSave { background: #6c757d; color: #ffffff; }
+    </style>
 </head>
 <body>
-    <div style="padding: 12px 16px; background: #ffffff; border-bottom: 1px solid #dddddd; font-family: Arial, sans-serif;">
-        <strong><?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?></strong>
-        &nbsp;—&nbsp;
-        <a href="creer.html">Retour</a>
-        &nbsp;|&nbsp;
-        <a href="mesgraphes.php">Mes graphes</a>
+    <div class="topbar">
+        <strong>Nouveau graphe</strong>
+        <button type="button" id="btnSave">Enregistrer</button>
+        <button type="button" id="btnBack" class="secondary">Retour</button>
+        <a class="btnblue secondary" href="mesgraphes.php" id="linkMesGraphes">Mes graphes</a>
     </div>
-    <?= $graphHtml ?>
+
+    <div id="graph-container"><?= $graphHtml ?></div>
+
+    <div id="saveModal" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h3>Enregistrer le graphe</h3>
+            <label for="graphName">Nom</label>
+            <input type="text" id="graphName" maxlength="255">
+            <label for="graphDescription">Description</label>
+            <textarea id="graphDescription" rows="3"></textarea>
+            <div class="modal-actions">
+                <button type="button" id="btnCancelSave">Annuler</button>
+                <button type="button" id="btnConfirmSave">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GRAPH_ID = <?= (int)$idGraphe ?>;
+        let graphSaved = false;
+
+        function captureImage() {
+            const canvas = document.querySelector('#graph-container canvas') || document.querySelector('canvas');
+            if (!canvas) return '';
+            try { return canvas.toDataURL('image/png'); } catch (e) { return ''; }
+        }
+
+        async function deleteDraft() {
+            const params = new URLSearchParams();
+            params.append('id', String(GRAPH_ID));
+            try {
+                await fetch('delete_graph_draft.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params.toString(),
+                    keepalive: true
+                });
+            } catch (e) {}
+        }
+
+        document.getElementById('btnBack').addEventListener('click', async function () {
+            if (!graphSaved) { await deleteDraft(); }
+            window.location.href = 'creer.html';
+        });
+
+        document.getElementById('linkMesGraphes').addEventListener('click', async function (event) {
+            if (!graphSaved) {
+                event.preventDefault();
+                await deleteDraft();
+                window.location.href = 'mesgraphes.php';
+            }
+        });
+
+        window.addEventListener('beforeunload', function () {
+            if (!graphSaved) { deleteDraft(); }
+        });
+
+        const modal = document.getElementById('saveModal');
+        document.getElementById('btnSave').addEventListener('click', function () { modal.classList.add('show'); });
+        document.getElementById('btnCancelSave').addEventListener('click', function () { modal.classList.remove('show'); });
+
+        document.getElementById('btnConfirmSave').addEventListener('click', async function () {
+            const name = document.getElementById('graphName').value.trim();
+            const description = document.getElementById('graphDescription').value.trim();
+            if (!name) { alert('Le nom est obligatoire.'); return; }
+            const params = new URLSearchParams();
+            params.append('id', String(GRAPH_ID));
+            params.append('titre', name);
+            params.append('description', description);
+            params.append('image', captureImage());
+            const response = await fetch('save_graph_meta.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: params.toString()
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) { alert(result.error || 'Erreur sauvegarde'); return; }
+            graphSaved = true;
+            modal.classList.remove('show');
+            window.location.href = 'mesgraphes.php';
+        });
+    </script>
 </body>
 </html>
 <?php
 $finalHtml = ob_get_clean();
+
+$userId = (int)($_SESSION['user_id'] ?? 0);
+if ($userId > 0) {
+    try {
+        $dir = graphStorageDir($userId, (int)$idGraphe);
+        file_put_contents($dir . '/donnees.csv', $donnees);
+        $savedHtml = "<!DOCTYPE html><html lang='fr'><head><meta charset='UTF-8'><style>table{display:none !important} body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;} canvas,svg,img,body>div{max-width:80vw !important;max-height:80vh !important;width:auto !important;height:auto !important;object-fit:contain;}</style></head><body>" . $graphHtml . "</body></html>";
+        file_put_contents($dir . '/graphe.html', $savedHtml);
+
+        $graphColumns = $pdo->query('SHOW COLUMNS FROM graphes')->fetchAll(PDO::FETCH_COLUMN);
+        if (in_array('utilisateur', $graphColumns, true)) {
+            $stmtUser = $pdo->prepare('UPDATE graphes SET utilisateur = :utilisateur WHERE id = :id');
+            $stmtUser->execute([':utilisateur' => $userId, ':id' => $idGraphe]);
+        }
+    } catch (Throwable $e) {
+    }
+}
+
 if ($progressStream) {
     emitEvent('result', ['html' => $finalHtml]);
     exit;

@@ -51,18 +51,21 @@ foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $f) {
 // 3) Graphes du dossier courant (NULL = racine "Mon espace")
 try {
     if ($dossierId === null) {
-        $st = $pdo->query("SELECT id, titre, description, type_graphe, lien_donnees, lien_execution, lien_imagegraph
-                           FROM graphes WHERE id_dossier IS NULL ORDER BY date_creation DESC");
+        $st = $pdo->prepare("SELECT id, titre, description, type_graphe, lien_donnees, lien_execution, lien_imagegraph
+                           FROM graphes WHERE id_dossier IS NULL AND utilisateur = ? ORDER BY date_creation DESC");
+        $st->execute([$userId]);
     } else {
         $st = $pdo->prepare("SELECT id, titre, description, type_graphe, lien_donnees, lien_execution, lien_imagegraph
-                             FROM graphes WHERE id_dossier = ? ORDER BY date_creation DESC");
-        $st->execute([$dossierId]);
+                             FROM graphes WHERE id_dossier = ? AND utilisateur = ? ORDER BY date_creation DESC");
+        $st->execute([$dossierId, $userId]);
     }
     $graphes = $st->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    // Fallback : colonne id_dossier absente → on affiche tout (comportement d'origine)
-    $graphes = $pdo->query("SELECT id, titre, description, type_graphe, lien_donnees, lien_execution, lien_imagegraph
-                            FROM graphes ORDER BY date_creation DESC")->fetchAll(PDO::FETCH_ASSOC);
+    // Fallback : colonne id_dossier absente → on filtre quand même par utilisateur
+    $st = $pdo->prepare("SELECT id, titre, description, type_graphe, lien_donnees, lien_execution, lien_imagegraph
+                            FROM graphes WHERE utilisateur = ? ORDER BY date_creation DESC");
+    $st->execute([$userId]);
+    $graphes = $st->fetchAll(PDO::FETCH_ASSOC);
 }
 
 header('Content-Type: application/json');
