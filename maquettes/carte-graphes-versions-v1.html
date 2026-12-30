@@ -102,40 +102,22 @@
             line-height: 1.35;
         }
 
-        .card-versions {
-            display: grid;
-            gap: 4px;
-            margin: 10px 0 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .card-versions li {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            color: var(--gray);
-            font-size: 0.74rem;
-            line-height: 1.3;
-        }
-
-        .card-versions li.active {
-            color: var(--primary);
-            font-weight: 700;
-        }
-
-        .card-versions time {
-            white-space: nowrap;
-        }
-
         .count-badge {
             flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             padding: 5px 8px;
             border-radius: 999px;
             background: #eef1ff;
             color: var(--primary);
             font-size: 0.72rem;
             font-weight: 700;
+        }
+
+        .count-badge svg {
+            width: 14px;
+            height: 14px;
         }
 
         .graph-preview {
@@ -527,13 +509,15 @@
                     <h1 id="cardTitle">Actions par programme</h1>
                     <p class="card-subtitle">Jeu de données annuel</p>
                     <p class="card-version" id="cardVersion">Version 3 · 03/03/2026</p>
-                    <ul class="card-versions" id="cardVersions" aria-label="3 dernières versions">
-                        <li><span>Version 1</span><time datetime="2026-01-05">05/01/2026</time></li>
-                        <li><span>Version 2</span><time datetime="2026-02-12">12/02/2026</time></li>
-                        <li class="active" aria-current="true"><span>Version 3</span><time datetime="2026-03-03">03/03/2026</time></li>
-                    </ul>
                 </div>
-                <span class="count-badge" id="versionCount">3 versions</span>
+                <span class="count-badge" id="versionCountBadge" role="img" aria-label="3 versions" title="3 versions">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 3 3 8l9 5 9-5-9-5Z"/>
+                        <path d="m3 12 9 5 9-5"/>
+                        <path d="m3 16 9 5 9-5"/>
+                    </svg>
+                    <span id="versionCount">3</span>
+                </span>
             </header>
             <div class="graph-preview" id="cardPreview"></div>
             <footer class="graph-card-footer">
@@ -738,32 +722,14 @@
             }, 2600);
         }
 
-        function renderCardVersions() {
-            const list = document.getElementById('cardVersions');
-            list.replaceChildren();
-            versions.slice(-3).forEach(version => {
-                const item = document.createElement('li');
-                const name = document.createElement('span');
-                const date = document.createElement('time');
-                const selected = version.id === currentVersionId;
-
-                if (selected) {
-                    item.className = 'active';
-                    item.setAttribute('aria-current', 'true');
-                }
-                name.textContent = version.name;
-                date.textContent = version.date;
-                date.dateTime = version.iso;
-                item.append(name, date);
-                list.append(item);
-            });
-        }
-
         function updateCard() {
             const version = currentVersion();
+            const badge = document.getElementById('versionCountBadge');
+            const label = `${versions.length} version${versions.length > 1 ? 's' : ''}`;
             document.getElementById('cardVersion').textContent = `${version.name} · ${version.date}`;
-            document.getElementById('versionCount').textContent = `${versions.length} version${versions.length > 1 ? 's' : ''}`;
-            renderCardVersions();
+            document.getElementById('versionCount').textContent = versions.length;
+            badge.setAttribute('aria-label', label);
+            badge.title = label;
         }
 
         function renderVersions() {
