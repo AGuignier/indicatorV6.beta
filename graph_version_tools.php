@@ -39,29 +39,33 @@ function graphVersionQuoteIdentifier(string $identifier): string {
     return '"' . str_replace('"', '""', $identifier) . '"';
 }
 
-function graphVersionImportDataToSqlite(string $raw): array {
-    $firstLine = strtok($raw, "\r\n");
-    if ($firstLine === false) {
-        $firstLine = $raw;
-    }
-
+function graphVersionDelimiter(string $firstLine): string {
     $delimiter = "\t";
     $bestCount = 0;
     foreach (["\t", ';', ','] as $candidate) {
-        $count = count(str_getcsv($firstLine, $candidate));
+        $count = count(str_getcsv($firstLine, $candidate, '"', '\\'));
         if ($count > $bestCount) {
             $bestCount = $count;
             $delimiter = $candidate;
         }
     }
 
+    return $delimiter;
+}
+
+function graphVersionDataColumns(string $raw): array {
+    $firstLine = strtok($raw, "\r\n");
+    if ($firstLine === false) {
+        $firstLine = $raw;
+    }
+
     $stream = fopen('php://temp', 'r+');
     fwrite($stream, $raw);
     rewind($stream);
+    $headers = fgetcsv($stream, 0, graphVersionDelimiter($firstLine), '"', '\\');
+    fclose($stream);
 
-    $headers = fgetcsv($stream, 0, $delimiter);
     if (!is_array($headers) || count($headers) === 0) {
-        fclose($stream);
         throw new InvalidArgumentException('Impossible de lire les en-têtes des données.');
     }
 
@@ -69,6 +73,27 @@ function graphVersionImportDataToSqlite(string $raw): array {
     $columns = [];
     foreach ($headers as $index => $header) {
         $columns[] = graphVersionColumnName((string)$header, $index, $used);
+    }
+
+    return $columns;
+}
+
+function graphVersionImportDataToSqlite(string $raw): array {
+    $firstLine = strtok($raw, "\r\n");
+    if ($firstLine === false) {
+        $firstLine = $raw;
+    }
+
+    $delimiter = graphVersionDelimiter($firstLine);
+    $columns = graphVersionDataColumns($raw);
+    $stream = fopen('php://temp', 'r+');
+    fwrite($stream, $raw);
+    rewind($stream);
+
+    $headers = fgetcsv($stream, 0, $delimiter, '"', '\\');
+    if (!is_array($headers) || count($headers) === 0) {
+        fclose($stream);
+        throw new InvalidArgumentException('Impossible de lire les en-têtes des données.');
     }
 
     $db = new PDO('sqlite::memory:');
@@ -86,7 +111,7 @@ function graphVersionImportDataToSqlite(string $raw): array {
 
     $db->beginTransaction();
     $rowCount = 0;
-    while (($row = fgetcsv($stream, 0, $delimiter)) !== false) {
+    while (($row = fgetcsv($stream, 0, $delimiter, '"', '\\')) !== false) {
         if (count($row) === 1 && trim((string)$row[0]) === '') {
             continue;
         }
@@ -110,6 +135,42 @@ function graphVersionImportDataToSqlite(string $raw): array {
     $db->exec('PRAGMA query_only = ON');
 
     return [$db, $columns, $rowCount];
+}
+
+function graphVersionSqlUsesColumn(string $sql, string $column): bool {
+    $quoted = preg_quote($column, '/');
+    return preg_match('/"' . $quoted . '"|`' . $quoted . '`|\b' . $quoted . '\b/i', $sql) === 1;
+}
+
+function graphVersionCompareDatasets(string $oldRaw, string $newRaw, string $sql): array {
+    $oldColumns = graphVersionDataColumns($oldRaw);
+    $newColumns = graphVersionDataColumns($newRaw);
+    $missingColumns = array_values(array_diff($oldColumns, $newColumns));
+    $addedColumns = array_values(array_diff($newColumns, $oldColumns));
+    $selectAll = preg_match('/\bSELECT\s+(?:DISTINCT\s+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)?\*/i', $sql) === 1;
+    $missingQueryColumns = [];
+
+    foreach ($missingColumns as $column) {
+        if ($selectAll || graphVersionSqlUsesColumn($sql, $column)) {
+            $missingQueryColumns[] = $column;
+        }
+    }
+
+    if ($missingQueryColumns) {
+        $message = 'Colonnes requises par la requête absentes du nouveau jeu de données : '
+            . implode(', ', $missingQueryColumns) . '.';
+        if ($addedColumns) {
+            $message .= ' Colonnes ajoutées : ' . implode(', ', $addedColumns) . '.';
+        }
+        throw new InvalidArgumentException($message);
+    }
+
+    return [
+        'oldColumns' => $oldColumns,
+        'newColumns' => $newColumns,
+        'missingColumns' => $missingColumns,
+        'addedColumns' => $addedColumns,
+    ];
 }
 
 function graphVersionValidateSelectSql(string $sql): string {

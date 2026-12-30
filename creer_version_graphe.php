@@ -1,4 +1,5 @@
 <?php
+ini_set('display_errors', '0');
 session_start();
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/storage.php';
@@ -74,10 +75,27 @@ if (!is_array($originalValues) || !isset($originalValues[0]) || !is_array($origi
     graphVersionError(422, 'Les valeurs JSON du graphe origine sont invalides.');
 }
 $expectedColumns = array_keys($originalValues[0]);
+$originDir = __DIR__ . "/stockage/utilisateurs/$userId/graphes/$rootId";
+$oldDataPath = $originDir . '/donnees.csv';
+$htmlPath = $originDir . '/graphe.html';
+
+if (!is_file($oldDataPath)) {
+    graphVersionError(422, 'L’ancien jeu de données du graphe origine est introuvable ; la comparaison est impossible.');
+}
+if (!is_file($htmlPath)) {
+    graphVersionError(422, 'Le fichier HTML du graphe origine est introuvable dans son espace de stockage.');
+}
+
+$oldData = @file_get_contents($oldDataPath);
+$html = @file_get_contents($htmlPath);
+if ($oldData === false || $html === false) {
+    graphVersionError(422, 'Impossible de lire l’ancien jeu de données ou le HTML du graphe origine.');
+}
 
 try {
-    [$db, $importedColumns, $rowCount] = graphVersionImportDataToSqlite($data);
     $sql = graphVersionValidateSelectSql((string)$origin['requete']);
+    $comparison = graphVersionCompareDatasets($oldData, $data, $sql);
+    [$db, $importedColumns, $rowCount] = graphVersionImportDataToSqlite($data);
     $rows = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 } catch (InvalidArgumentException $e) {
     graphVersionError(422, $e->getMessage());
@@ -96,16 +114,6 @@ if ($actualColumns !== $expectedColumns) {
         'Les colonnes produites ne correspondent pas au graphe origine. Attendues : ' . implode(', ', $expectedColumns)
         . '. Reçues : ' . implode(', ', $actualColumns) . '.'
     );
-}
-
-$originDir = __DIR__ . "/stockage/utilisateurs/$userId/graphes/$rootId";
-$htmlPath = $originDir . '/graphe.html';
-if (!is_file($htmlPath)) {
-    graphVersionError(422, 'Le fichier HTML du graphe origine est introuvable dans son espace de stockage.');
-}
-$html = @file_get_contents($htmlPath);
-if ($html === false) {
-    graphVersionError(422, 'Impossible de lire le HTML du graphe origine.');
 }
 
 try {
@@ -205,4 +213,5 @@ echo json_encode([
     'html' => $htmlUrl,
     'csv' => $csvUrl,
     'rowCount' => $rowCount,
+    'comparison' => $comparison,
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

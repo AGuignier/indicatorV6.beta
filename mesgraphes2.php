@@ -32,11 +32,7 @@ $menuHtml = ob_get_clean();
             cursor: pointer;
         }
 
-        #foldersGrid:empty {
-            display: none;
-        }
-
-        #graphsGrid {
+        #cardsGrid {
             margin-top: 20px;
         }
 
@@ -391,8 +387,7 @@ $menuHtml = ob_get_clean();
         </div>
 
         <div class="crumbs" id="crumbs"></div>
-        <div class="graphs-grid" id="foldersGrid"></div>
-        <div class="graphs-grid" id="graphsGrid"></div>
+        <div class="graphs-grid" id="cardsGrid"></div>
     </div>
 
     <div class="version-modal" id="versionsModal" hidden>
@@ -445,6 +440,7 @@ $menuHtml = ob_get_clean();
     <script>
         const state = {
             folder: null,
+            folders: [],
             graphs: [],
             active: {},
             selectedRoot: null
@@ -496,6 +492,22 @@ $menuHtml = ob_get_clean();
             return /^\s*(?:javascript|data|vbscript):/i.test(url) ? '' : url;
         }
 
+        async function fetchJson(url, options) {
+            const response = await fetch(url, options);
+            const text = await response.text();
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch {
+                const message = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                throw new Error(message ? message.slice(0, 500) : `Réponse serveur invalide (HTTP ${response.status}).`);
+            }
+            if (!response.ok) {
+                throw new Error(data.error || `Erreur HTTP ${response.status}.`);
+            }
+            return data;
+        }
+
         function selectedGraph() {
             return state.graphs.find(graph => graph.idgraphe_origine === state.selectedRoot);
         }
@@ -539,7 +551,7 @@ $menuHtml = ob_get_clean();
                 return;
             }
             state.active[graph.idgraphe_origine] = version.id;
-            renderGraphs();
+            renderCards();
             if (!versionsModal.hidden) {
                 closeModal(versionsModal);
             }
@@ -569,9 +581,7 @@ $menuHtml = ob_get_clean();
             });
         }
 
-        function renderFolders(folders) {
-            const grid = byId('foldersGrid');
-            grid.replaceChildren();
+        function renderFolders(folders, grid) {
             folders.forEach(folder => {
                 const card = makeElement('article', 'graph-card');
                 card.style.cursor = 'pointer';
@@ -597,11 +607,8 @@ $menuHtml = ob_get_clean();
             });
         }
 
-        function renderGraphs() {
-            const grid = byId('graphsGrid');
-            grid.replaceChildren();
-
-            if (state.graphs.length === 0) {
+        function renderGraphs(grid) {
+            if (state.graphs.length === 0 && state.folders.length === 0) {
                 grid.append(makeElement('p', '', 'Aucun graphe dans cet espace.'));
                 return;
             }
@@ -653,6 +660,13 @@ $menuHtml = ob_get_clean();
             });
         }
 
+        function renderCards() {
+            const grid = byId('cardsGrid');
+            grid.replaceChildren();
+            renderFolders(state.folders, grid);
+            renderGraphs(grid);
+        }
+
         function renderVersions(graph) {
             versionsList.replaceChildren();
             graph.versions.forEach(version => {
@@ -672,7 +686,7 @@ $menuHtml = ob_get_clean();
                 select.append(text, current);
                 select.addEventListener('click', () => {
                     state.active[graph.idgraphe_origine] = version.id;
-                    renderGraphs();
+                    renderCards();
                     renderVersions(graph);
                 });
 
@@ -704,11 +718,7 @@ $menuHtml = ob_get_clean();
             state.folder = folderId === null || folderId === undefined || folderId === '' ? null : parseInt(folderId, 10);
             const url = 'get_graphes_versions.php' + (state.folder ? `?dossier=${state.folder}` : '');
             try {
-                const response = await fetch(url);
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.error || 'Erreur de chargement.');
-                }
+                const data = await fetchJson(url);
                 state.graphs = data.graphes || [];
                 state.graphs.forEach(graph => {
                     const activeId = state.active[graph.idgraphe_origine];
@@ -716,12 +726,11 @@ $menuHtml = ob_get_clean();
                         state.active[graph.idgraphe_origine] = graph.versions[graph.versions.length - 1].id;
                     }
                 });
+                state.folders = data.dossiers || [];
                 renderCrumbs(data.chemin || []);
-                renderFolders(data.dossiers || []);
-                renderGraphs();
+                renderCards();
             } catch (error) {
-                byId('foldersGrid').replaceChildren();
-                byId('graphsGrid').textContent = error.message;
+                byId('cardsGrid').textContent = error.message;
             }
         }
 
@@ -733,8 +742,7 @@ $menuHtml = ob_get_clean();
                 return;
             }
             const body = new URLSearchParams({ nom: name.trim(), parent: state.folder ?? '' });
-            const response = await fetch('creer_dossier.php', { method: 'POST', body });
-            const result = await response.json();
+            const result = await fetchJson('creer_dossier.php', { method: 'POST', body });
             if (result.success) {
                 await loadGraphs(state.folder);
             } else {
@@ -793,13 +801,12 @@ $menuHtml = ob_get_clean();
             saveVersionButton.disabled = true;
             versionError.textContent = '';
             try {
-                const response = await fetch('creer_version_graphe.php', {
+                const result = await fetchJson('creer_version_graphe.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: new URLSearchParams({ id: String(graph.idgraphe_origine), data: data })
                 });
-                const result = await response.json();
-                if (!response.ok || !result.success) {
+                if (!result.success) {
                     throw new Error(result.error || 'Erreur lors de la création de la version.');
                 }
                 state.active[graph.idgraphe_origine] = result.id;
@@ -809,7 +816,7 @@ $menuHtml = ob_get_clean();
                 if (updated) {
                     renderVersions(updated);
                 }
-                showToast(`Version ${result.version} enregistrée.`);
+                showToast(`Version ${result.version} enregistrée · colonnes vérifiées.`);
             } catch (error) {
                 versionError.textContent = error.message;
             } finally {
