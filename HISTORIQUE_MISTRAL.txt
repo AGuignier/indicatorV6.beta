@@ -1,0 +1,151 @@
+HISTORIQUE DES MODIFICATIONS RÉALISÉES AVEC MISTRAL
+==================================================
+
+Dépôt : AGuignier/indicatorV6.beta
+Période couverte : du 23/12/2026 au 30/12/2026 (7 derniers jours)
+Historique arrêté au : 30/12/2026 à 11:18 UTC
+Source : commits dont l'auteur est « Vibe Agent <vibe@mistral.ai » et PR GitHub associées.
+
+SYNTHÈSE
+--------
+- 18 commits Mistral identifiés.
+- PR #1 : fusionnée le 27/12/2026 à 13:55 UTC.
+- PR #2 : fusionnée le 27/12/2026 à 15:05 UTC.
+- PR #3 : ouverte, en brouillon, non fusionnée.
+- PR #4 : fusionnée le 30/12/2026 à 11:14 UTC.
+- À la date de ce fichier, main contient les PR #1, #2 et #4. Le commit de la PR #3 n'est pas fusionné.
+
+
+PR #1 — AJOUTER LE CHARGEMENT DE FICHIER SUR LA PAGE CRÉER
+----------------------------------------------------------
+État : fusionnée dans main le 27/12/2026 à 13:55 UTC.
+Branche : vibe/creer-graphe-menu-fichier-2bcfa9
+URL : https://github.com/AGuignier/indicatorV6.beta/pull/1
+
+Modifications :
+- Ouverture de la page Créer dans une nouvelle page, sans reprendre le menu latéral.
+- Ajout d'un bouton « Charger fichier » sous le champ de données.
+- Chargement de fichiers TXT, CSV, TSV, JSON et MD dans la zone de données.
+
+Commits Mistral :
+- 27/12/2026 13:00 UTC — 1a4d18a — Conserver la barre latérale lors de l'ouverture de la page de création.
+- 27/12/2026 13:26 UTC — 236b24f — Séparer la page de création et restyliser le chargement de fichier.
+
+Fichiers concernés :
+- creer.html
+
+
+PR #2 — REFONDRE LE TRAITEMENT AVEC SQLITE ET LE STOCKAGE REQUÊTE/VALEURS
+------------------------------------------------------------------------
+État : fusionnée dans main le 27/12/2026 à 15:05 UTC.
+Branche : vibe/traitement-sqlite-2bcfa9
+URL : https://github.com/AGuignier/indicatorV6.beta/pull/2
+
+Modifications :
+- Remplacement du flux mistral2.php par traitement.php, avec un wrapper de compatibilité sur l'ancienne URL.
+- Import des données dans une base SQLite en mémoire, avec détection des séparateurs tabulation, virgule et point-virgule.
+- Demande à Mistral d'un unique SELECT SQLite, puis validation en lecture seule avant exécution.
+- Stockage de la requête dans graphes.requete et des résultats JSON dans graphes.valeurs.
+- Ajout du script sql/add_graphes_requete_valeurs.sql à exécuter manuellement.
+- Affichage d'une confirmation après import et transmission des étapes de traitement en streaming.
+
+Commits Mistral :
+- 27/12/2026 13:48 UTC — 0e51495 — Ajouter le prétraitement SQLite avant la génération du graphe Mistral.
+- 27/12/2026 13:54 UTC — 79d63fb — Corriger la gestion des entrées POST manquantes dans traitement.php.
+- 27/12/2026 13:55 UTC — fdd2062 — Fusionner origin/main dans la branche de traitement SQLite.
+- 27/12/2026 14:11 UTC — e189fa5 — Afficher une confirmation après l'import du fichier de données.
+- 27/12/2026 14:20 UTC — a42407d — Transmettre les étapes de traitement en streaming à la page Créer.
+
+Fichiers concernés :
+- creer.html
+- creer.php
+- mistral2.php
+- sql/add_graphes_requete_valeurs.sql
+- traitement.php
+
+
+PR #3 — AJOUTER LE NIVEAU CLIENT
+--------------------------------
+État : ouverte, en brouillon, non fusionnée à la date de ce fichier.
+Branche : vibe/client-level-2bcfa9
+URL : https://github.com/AGuignier/indicatorV6.beta/pull/3
+
+Modifications proposées :
+- Ajout de sql/add_clients_level.sql : table clients et colonnes client_id/utilisateur_id.
+- Ajout du nom du client ou de l'entreprise lors de l'inscription.
+- Création du client et de l'utilisateur dans une transaction.
+- Chargement du client_id en session lors de la connexion.
+- Stockage proposé dans stockage/clients/<client_id>/utilisateurs/<user_id>/graphes/<graph_id>/.
+- Rattachement du graphe au client et à l'utilisateur si les colonnes existent.
+
+Commit Mistral :
+- 27/12/2026 14:40 UTC — d9b41b5 — Ajouter le niveau client pour l'inscription, les sessions et le stockage des graphes.
+
+Fichiers concernés :
+- creertraitement.php
+- login.php
+- register.html
+- register.php
+- sql/add_clients_level.sql
+- storage.php
+
+Points à traiter si cette PR est reprise :
+- Exécuter la migration SQL après sauvegarde, puis migrer les utilisateurs existants.
+- Ajouter le filtrage par client_id dans les autres scripts de consultation, modification et suppression.
+
+
+PR #4 — TRAITEMENT SQLITE ET STOCKAGE UTILISATEUR DES GRAPHES
+-------------------------------------------------------------
+État : fusionnée dans main le 30/12/2026 à 11:14 UTC.
+Branche : vibe/user-storage-2bcfa9
+URL : https://github.com/AGuignier/indicatorV6.beta/pull/4
+Commit de fusion : e0597f992f8942fec8e017dfecdf552b4f01bc18
+
+Modifications :
+- Intégration des PR #1 et #2, en conservant la dimension utilisateur sans fusionner la PR #3.
+- Stockage dans stockage/utilisateurs/<user_id>/graphes/<graph_id>/.
+- Filtrage des graphes par utilisateur et tableau de bord avec image et bouton « Exécuter ».
+- Cycle brouillon pour les fichiers CSV, HTML et image avant enregistrement par l'utilisateur.
+- Fenêtre d'enregistrement avec nom et description.
+- Suppression du brouillon si l'utilisateur quitte sans enregistrer.
+- Boutons supérieurs en bleu, titre technique masqué et tables de valeurs masquées.
+- Affichage du graphe limité à 80 % de la fenêtre.
+- Ajustements du prompt Mistral, du modèle utilisé, de la gestion des erreurs API et de l'encodage JSON.
+
+Commits Mistral :
+- 27/12/2026 15:02 UTC — 317cc0b — Ajouter le stockage des graphes par utilisateur et l'enregistrement des ressources.
+- 27/12/2026 15:06 UTC — fc448e4 — Fusionner main dans user-storage en conservant traitement.php.
+- 27/12/2026 15:33 UTC — e394173 — Rattacher les nouveaux graphes à l'utilisateur de la session dans traitement.php.
+- 27/12/2026 15:48 UTC — a2f9653 — Ajouter le nettoyage des brouillons et la fenêtre d'enregistrement.
+- 27/12/2026 16:15 UTC — 564c3be — Limiter l'affichage du graphe à 80 % de la fenêtre.
+- 27/12/2026 16:26 UTC — 36e09dd — Corriger l'ordre des en-têtes de streaming et ajouter une solution HTML de secours.
+- 27/12/2026 16:43 UTC — b6ade56 — Imposer les correspondances de types de graphiques dans le prompt Mistral.
+- 27/12/2026 17:44 UTC — 53caa81 — Passer le modèle Mistral à mistral-5-flash.
+- 27/12/2026 17:54 UTC — 547cb1f — Utiliser mistral-small-latest et afficher les erreurs de l'API Mistral.
+- 27/12/2026 17:58 UTC — 60fc27c — Renforcer l'encodage du payload JSON envoyé à Mistral.
+
+Fichiers concernés :
+- creer.html
+- creertraitement.php
+- delete_graph_draft.php
+- get_graphes.php
+- index.php
+- save_graph_image.php
+- save_graph_meta.php
+- save_graph_resources.php
+- storage.php
+- traitement.php
+
+Notes reprises de la PR :
+- Exécuter sql/add_graphes_requete_valeurs.sql si ce n'est pas déjà fait.
+- Migrer les anciennes données séparément et après sauvegarde.
+- La capture d'image fonctionne seulement si un élément canvas est présent.
+- La suppression avant fermeture de la page dépend du navigateur ; le bouton Retour attend la suppression.
+
+
+POINTS D'ATTENTION GÉNÉRAUX
+---------------------------
+- Ne pas considérer le niveau client de la PR #3 comme fusionné dans main.
+- Les migrations SQL mentionnées dans les PR peuvent nécessiter une exécution manuelle après sauvegarde.
+- Les notes des PR #2 et #3 signalent d'anciens identifiants en dur à externaliser ; aucune valeur sensible n'est recopiée dans ce fichier.
+- Les PR indiquent que php -l n'a pas été exécuté, PHP étant absent du sandbox.
