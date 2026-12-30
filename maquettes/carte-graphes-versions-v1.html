@@ -95,29 +95,14 @@
             line-height: 1.45;
         }
 
-        .card-version {
-            margin: 6px 0 0;
-            color: var(--gray);
-            font-size: 0.75rem;
-            line-height: 1.35;
-        }
-
         .count-badge {
             flex: 0 0 auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
             padding: 5px 8px;
             border-radius: 999px;
             background: #eef1ff;
             color: var(--primary);
             font-size: 0.72rem;
             font-weight: 700;
-        }
-
-        .count-badge svg {
-            width: 14px;
-            height: 14px;
         }
 
         .graph-preview {
@@ -508,16 +493,9 @@
                 <div>
                     <h1 id="cardTitle">Actions par programme</h1>
                     <p class="card-subtitle">Jeu de données annuel</p>
-                    <p class="card-version" id="cardVersion">Version 3 · 03/03/2026</p>
+                    <p class="eyebrow" id="cardVersion">Version 3 · 03/03/2026</p>
                 </div>
-                <span class="count-badge" id="versionCountBadge" role="img" aria-label="3 versions" title="3 versions">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 3 3 8l9 5 9-5-9-5Z"/>
-                        <path d="m3 12 9 5 9-5"/>
-                        <path d="m3 16 9 5 9-5"/>
-                    </svg>
-                    <span id="versionCount">3</span>
-                </span>
+                <span class="count-badge" id="versionCount">3 versions</span>
             </header>
             <div class="graph-preview" id="cardPreview"></div>
             <footer class="graph-card-footer">
@@ -724,12 +702,8 @@
 
         function updateCard() {
             const version = currentVersion();
-            const badge = document.getElementById('versionCountBadge');
-            const label = `${versions.length} version${versions.length > 1 ? 's' : ''}`;
             document.getElementById('cardVersion').textContent = `${version.name} · ${version.date}`;
-            document.getElementById('versionCount').textContent = versions.length;
-            badge.setAttribute('aria-label', label);
-            badge.title = label;
+            document.getElementById('versionCount').textContent = `${versions.length} version${versions.length > 1 ? 's' : ''}`;
         }
 
         function renderVersions() {
