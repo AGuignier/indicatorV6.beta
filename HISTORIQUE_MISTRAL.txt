@@ -3,16 +3,17 @@ HISTORIQUE DES MODIFICATIONS RÉALISÉES AVEC MISTRAL
 
 Dépôt : AGuignier/indicatorV6.beta
 Période couverte : du 23/12/2026 au 30/12/2026 (7 derniers jours)
-Historique arrêté au : 30/12/2026 à 11:18 UTC
+Historique arrêté au : 30/12/2026 à 12:56 UTC
 Source : commits dont l'auteur est « Vibe Agent <vibe@mistral.ai » et PR GitHub associées.
 
 SYNTHÈSE
 --------
-- 18 commits Mistral identifiés.
+- 18 commits Mistral initiaux identifiés dans les PR #1 à #4.
 - PR #1 : fusionnée le 27/12/2026 à 13:55 UTC.
 - PR #2 : fusionnée le 27/12/2026 à 15:05 UTC.
 - PR #3 : ouverte, en brouillon, non fusionnée.
 - PR #4 : fusionnée le 30/12/2026 à 11:14 UTC.
+- PR #7 : gestion des versions de `mesgraphes.php`, archivage de l’ancienne page et métadonnées de création.
 - À la date de ce fichier, main contient les PR #1, #2 et #4. Le commit de la PR #3 n'est pas fusionné.
 
 
@@ -141,6 +142,41 @@ Notes reprises de la PR :
 - Migrer les anciennes données séparément et après sauvegarde.
 - La capture d'image fonctionne seulement si un élément canvas est présent.
 - La suppression avant fermeture de la page dépend du navigateur ; le bouton Retour attend la suppression.
+
+
+PR #7 — MES GRAPHES : VERSIONS, MODIFICATION ET RENOMMAGE
+----------------------------------------------------------
+URL : https://github.com/AGuignier/indicatorV6.beta/pull/7
+Documentation rédigée le 30/12/2026 à 12:56 UTC.
+
+Fichiers principaux :
+- `mesgraphes.php` : nouvelle page issue de `mesgraphes2.php`, qui prend le nom de l’ancienne page.
+- `archives/mesgraphes_avant_versions.php` : ancienne version de `mesgraphes.php` archivée.
+- `get_graphes_versions.php` : lecture des dossiers et des versions groupées par graphe origine.
+- `creer_version_graphe.php` : création et modification des versions.
+- `graph_version_tools.php` : import SQLite, comparaison des données, remplacement HTML et métadonnées.
+- `sql/add_graphes_versions.sql` : ajout de `version` et `idgraphe_origine` dans `graphes`.
+- `traitement.php` : ajout de la version et de la date de création dans le HTML créé.
+
+Modifications :
+- Dossiers et graphes affichés dans une seule grille continue.
+- Carte avec titre, description, version active et badge du nombre de versions.
+- Liste des versions avec sélection, bouton « Exécuter » direct et bouton « Modifier ».
+- Ajout d’une version avec popup « Données / Charger fichier / Enregistrer ».
+- Modification d’une version existante avec chargement de son CSV, sans création d’une nouvelle ligne.
+- Comparaison des en-têtes ancien/nouveau jeu de données et vérification des colonnes utilisées par la requête avant exécution.
+- Réutilisation de la requête du graphe origine, calcul des valeurs en SQLite et contrôle des colonnes résultantes.
+- Remplacement des seules données dans une copie du HTML, pour les blocs `data = [...]` et les propriétés Chart.js `labels` / `datasets`, sans régénérer la forme du graphe.
+- Restauration des fichiers précédents si une modification échoue.
+- Badge « Version N · création : date » dans les graphes créés et versionnés, sans doublon.
+- Correction des warnings de session en exécutant `menu.php` avant le DOCTYPE.
+- Sécurisation des réponses JSON et affichage du véritable message d’erreur serveur.
+
+Notes :
+- Les migrations SQL ne sont pas exécutées par l’agent ; elles doivent être appliquées après sauvegarde.
+- Les graphes sans `requete`, `valeurs`, `donnees.csv` ou format HTML reconnu sont refusés avec un message.
+- La vignette image n’est pas régénérée automatiquement après création ou modification d’une version.
+- Le lint PHP et les tests MySQL/SQLite n’ont pas pu être exécutés dans le sandbox.
 
 
 POINTS D'ATTENTION GÉNÉRAUX
