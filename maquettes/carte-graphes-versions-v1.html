@@ -95,6 +95,32 @@
             line-height: 1.45;
         }
 
+        .card-versions {
+            display: grid;
+            gap: 4px;
+            margin: 10px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .card-versions li {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--gray);
+            font-size: 0.74rem;
+            line-height: 1.3;
+        }
+
+        .card-versions li.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .card-versions time {
+            white-space: nowrap;
+        }
+
         .count-badge {
             flex: 0 0 auto;
             padding: 5px 8px;
@@ -157,7 +183,8 @@
 
         .btn:focus-visible,
         .icon-button:focus-visible,
-        .version-row:focus-visible,
+        .version-select:focus-visible,
+        .version-execute:focus-visible,
         .chart-row:focus-visible,
         .add-version-button:focus-visible,
         .file-button:focus-visible {
@@ -252,6 +279,37 @@
         .version-row.selected {
             border-color: var(--primary);
             background: #eef1ff;
+        }
+
+        .version-select {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+        }
+
+        .version-execute {
+            min-height: 30px;
+            flex: 0 0 auto;
+            padding: 5px 8px;
+            border: 1px solid var(--primary);
+            border-radius: 5px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .version-execute:hover {
+            border-color: var(--secondary);
+            background: var(--secondary);
         }
 
         .version-row strong,
@@ -447,6 +505,10 @@
                 padding: 7px 5px;
                 font-size: 0.78rem;
             }
+
+            .version-state {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -458,6 +520,11 @@
                     <p class="eyebrow" id="cardVersion">Version 3 · 03/03/2026</p>
                     <h1 id="cardTitle">Actions par programme</h1>
                     <p class="card-subtitle">Jeu de données annuel</p>
+                    <ul class="card-versions" id="cardVersions" aria-label="3 dernières versions">
+                        <li><span>Version 1</span><time datetime="2026-01-05">05/01/2026</time></li>
+                        <li><span>Version 2</span><time datetime="2026-02-12">12/02/2026</time></li>
+                        <li class="active" aria-current="true"><span>Version 3</span><time datetime="2026-03-03">03/03/2026</time></li>
+                    </ul>
                 </div>
                 <span class="count-badge" id="versionCount">3 versions</span>
             </header>
@@ -465,7 +532,7 @@
             <footer class="graph-card-footer">
                 <button class="btn btn-outline" id="editButton" type="button">Modifier</button>
                 <button class="btn btn-outline" id="versionsButton" type="button" aria-haspopup="dialog" aria-controls="versionsModal">Versions</button>
-                <button class="btn" id="executeButton" type="button" aria-haspopup="dialog" aria-controls="chartsModal">Exécuter</button>
+                <button class="btn" id="executeButton" type="button" aria-haspopup="dialog" aria-controls="chartModal">Exécuter</button>
             </footer>
         </article>
     </main>
@@ -542,7 +609,7 @@
             </header>
             <div class="chart-preview" id="chartPreview"></div>
             <div class="modal-footer">
-                <button class="btn btn-outline" id="backToChartsButton" type="button">Retour aux graphiques</button>
+                <button class="btn btn-outline" id="chooseChartButton" type="button" aria-haspopup="dialog" aria-controls="chartsModal">Choisir un graphique</button>
                 <button class="btn" type="button" data-close="chartModal">Fermer</button>
             </div>
         </section>
@@ -629,6 +696,7 @@
         const fileStatus = document.getElementById('fileStatus');
         const executeButton = document.getElementById('executeButton');
         let currentVersionId = 3;
+        let currentChartId = 'bars';
         let nextVersionId = 4;
         let toastTimer = null;
 
@@ -663,40 +731,78 @@
             }, 2600);
         }
 
+        function renderCardVersions() {
+            const list = document.getElementById('cardVersions');
+            list.replaceChildren();
+            versions.slice(-3).forEach(version => {
+                const item = document.createElement('li');
+                const name = document.createElement('span');
+                const date = document.createElement('time');
+                const selected = version.id === currentVersionId;
+
+                if (selected) {
+                    item.className = 'active';
+                    item.setAttribute('aria-current', 'true');
+                }
+                name.textContent = version.name;
+                date.textContent = version.date;
+                date.dateTime = version.iso;
+                item.append(name, date);
+                list.append(item);
+            });
+        }
+
         function updateCard() {
             const version = currentVersion();
             document.getElementById('cardVersion').textContent = `${version.name} · ${version.date}`;
             document.getElementById('versionCount').textContent = `${versions.length} version${versions.length > 1 ? 's' : ''}`;
+            renderCardVersions();
         }
 
         function renderVersions() {
             versionsList.replaceChildren();
             versions.forEach(version => {
                 const item = document.createElement('li');
-                const button = document.createElement('button');
+                const row = document.createElement('div');
+                const selectButton = document.createElement('button');
+                const executeVersionButton = document.createElement('button');
                 const text = document.createElement('span');
                 const name = document.createElement('strong');
                 const date = document.createElement('time');
                 const state = document.createElement('span');
                 const selected = version.id === currentVersionId;
 
-                button.type = 'button';
-                button.className = `version-row${selected ? ' selected' : ''}`;
-                button.setAttribute('aria-pressed', String(selected));
+                row.className = `version-row${selected ? ' selected' : ''}`;
+                selectButton.type = 'button';
+                selectButton.className = 'version-select';
+                selectButton.setAttribute('aria-pressed', String(selected));
+                executeVersionButton.type = 'button';
+                executeVersionButton.className = 'version-execute';
+                executeVersionButton.textContent = 'Exécuter';
+                executeVersionButton.setAttribute('aria-label', `Exécuter ${version.name}`);
+                executeVersionButton.setAttribute('aria-haspopup', 'dialog');
+                executeVersionButton.setAttribute('aria-controls', 'chartModal');
                 name.textContent = version.name;
                 date.textContent = version.date;
                 date.dateTime = version.iso;
                 state.className = 'version-state';
                 state.textContent = selected ? 'Actuelle' : 'Choisir';
                 text.append(name, date);
-                button.append(text, state);
-                button.addEventListener('click', () => {
+                selectButton.append(text, state);
+                selectButton.addEventListener('click', () => {
                     currentVersionId = version.id;
                     renderVersions();
                     updateCard();
                     showToast(`${version.name} sélectionnée.`);
                 });
-                item.append(button);
+                executeVersionButton.addEventListener('click', () => {
+                    currentVersionId = version.id;
+                    renderVersions();
+                    updateCard();
+                    openChart(currentChartId, executeButton);
+                });
+                row.append(selectButton, executeVersionButton);
+                item.append(row);
                 versionsList.append(item);
             });
         }
@@ -725,14 +831,22 @@
             });
         }
 
-        function openChart(chartId) {
+        function openChart(chartId, trigger) {
             const chart = charts.find(item => item.id === chartId);
             const version = currentVersion();
+            currentChartId = chart.id;
             document.getElementById('chartTitle').textContent = chart.name;
             document.getElementById('chartContext').textContent = `${version.name} · ${version.date}`;
             document.getElementById('chartPreview').innerHTML = chartSvgs[chart.id];
-            closeModal(chartsModal);
-            openModal(chartModal, executeButton);
+            document.getElementById('cardTitle').textContent = chart.name;
+            document.getElementById('cardPreview').innerHTML = chartSvgs[chart.id];
+            if (!chartsModal.hidden) {
+                closeModal(chartsModal);
+            }
+            if (!versionsModal.hidden) {
+                closeModal(versionsModal);
+            }
+            openModal(chartModal, trigger || executeButton);
         }
 
         document.getElementById('editButton').addEventListener('click', () => {
@@ -802,14 +916,13 @@
         });
 
         executeButton.addEventListener('click', () => {
-            const version = currentVersion();
-            document.getElementById('chartsContext').textContent = `${version.name} · ${version.date}`;
-            renderCharts();
-            openModal(chartsModal, executeButton);
+            openChart(currentChartId, executeButton);
         });
 
-        document.getElementById('backToChartsButton').addEventListener('click', () => {
+        document.getElementById('chooseChartButton').addEventListener('click', () => {
+            const version = currentVersion();
             closeModal(chartModal);
+            document.getElementById('chartsContext').textContent = `${version.name} · ${version.date}`;
             renderCharts();
             openModal(chartsModal, executeButton);
         });
