@@ -269,9 +269,9 @@ function graphVersionMatchingBracket(string $text, int $start): int {
     throw new InvalidArgumentException('Le bloc de données JavaScript est incomplet.');
 }
 
-function graphVersionReplaceData(string $html, array $rows): string {
+function graphVersionJsonEncode($value): string {
     $json = json_encode(
-        $rows,
+        $value,
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE
         | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
     );
@@ -279,6 +279,76 @@ function graphVersionReplaceData(string $html, array $rows): string {
         throw new InvalidArgumentException('Impossible d’encoder les nouvelles valeurs en JSON.');
     }
 
+    return $json;
+}
+
+function graphVersionReplaceArrayProperty(string $text, string $property, string $json, int $offset = 0): array {
+    $pattern = '/\b' . preg_quote($property, '/') . '\s*:\s*\[/i';
+    if (!preg_match($pattern, $text, $matches, PREG_OFFSET_CAPTURE, $offset)) {
+        throw new InvalidArgumentException('Propriété ' . $property . '[...] introuvable.');
+    }
+
+    $fullMatch = $matches[0][0];
+    $position = $matches[0][1];
+    $open = $position + strlen($fullMatch) - 1;
+    $close = graphVersionMatchingBracket($text, $open);
+    $updated = substr($text, 0, $open) . $json . substr($text, $close + 1);
+
+    return [$updated, $open + strlen($json)];
+}
+
+function graphVersionChartValues(array $rows): array {
+    $columns = array_keys($rows[0]);
+    if (count($columns) < 2) {
+        throw new InvalidArgumentException('Au moins deux colonnes sont nécessaires pour alimenter labels et datasets.');
+    }
+
+    $labelColumn = array_shift($columns);
+    $labels = array_column($rows, $labelColumn);
+    $datasets = [];
+    foreach ($columns as $column) {
+        $datasets[] = array_column($rows, $column);
+    }
+
+    return [$labels, $datasets];
+}
+
+function graphVersionReplaceChartProperties(string $html, array $rows): string {
+    [$labels, $datasetValues] = graphVersionChartValues($rows);
+    [$html, $offset] = graphVersionReplaceArrayProperty($html, 'labels', graphVersionJsonEncode($labels));
+
+    if (!preg_match('/\bdatasets\s*:\s*\[/i', $html, $matches, PREG_OFFSET_CAPTURE)) {
+        throw new InvalidArgumentException('Propriété datasets[...] introuvable.');
+    }
+    $fullMatch = $matches[0][0];
+    $position = $matches[0][1];
+    $open = $position + strlen($fullMatch) - 1;
+    $close = graphVersionMatchingBracket($html, $open);
+    $datasetsBlock = substr($html, $open, $close - $open + 1);
+
+    $dataOffset = 0;
+    $index = 0;
+    while (preg_match('/\bdata\s*:\s*\[/i', $datasetsBlock, $matches, PREG_OFFSET_CAPTURE, $dataOffset)) {
+        if (!array_key_exists($index, $datasetValues)) {
+            throw new InvalidArgumentException('Le HTML contient plus de séries que les colonnes de résultat.');
+        }
+        [$datasetsBlock, $dataOffset] = graphVersionReplaceArrayProperty(
+            $datasetsBlock,
+            'data',
+            graphVersionJsonEncode($datasetValues[$index]),
+            $dataOffset
+        );
+        $index++;
+    }
+
+    if ($index !== count($datasetValues)) {
+        throw new InvalidArgumentException('Le nombre de séries du HTML ne correspond pas aux colonnes de résultat.');
+    }
+
+    return substr($html, 0, $open) . $datasetsBlock . substr($html, $close + 1);
+}
+
+function graphVersionReplaceData(string $html, array $rows): string {
     $pattern = '/\b(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*\[/i';
     $offset = 0;
     while (preg_match($pattern, $html, $matches, PREG_OFFSET_CAPTURE, $offset)) {
@@ -286,16 +356,21 @@ function graphVersionReplaceData(string $html, array $rows): string {
         $position = $matches[0][1];
         $name = $matches[1][0];
 
-        if (preg_match('/^data(?:[0-9_]|[A-Z]|$)/', $name)) {
+        if (preg_match('/^(?:data|donnees|values|rows|chartData|graphData)(?:[0-9_]|[A-Z]|$)/', $name)) {
             $open = $position + strlen($fullMatch) - 1;
             $close = graphVersionMatchingBracket($html, $open);
-            return substr($html, 0, $open) . $json . substr($html, $close + 1);
+            return substr($html, 0, $open) . graphVersionJsonEncode($rows) . substr($html, $close + 1);
         }
 
         $offset = $position + strlen($fullMatch);
     }
 
-    throw new InvalidArgumentException(
-        'Format HTML non reconnu. Le graphe doit contenir un bloc const data = [...], let data = [...] ou var data = [...] ; aucune modification a été enregistrée.'
-    );
+    try {
+        return graphVersionReplaceChartProperties($html, $rows);
+    } catch (InvalidArgumentException $e) {
+        throw new InvalidArgumentException(
+            'Format HTML non reconnu. Formats acceptés : bloc data = [...] ou propriétés Chart.js labels: [...] et datasets: [{ data: [...] }]. '
+            . $e->getMessage()
+        );
+    }
 }
