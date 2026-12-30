@@ -15,14 +15,17 @@
     </div>
     
     <div class="main-content">
-        <div class="header">
-            <h1>Mes graphes</h1>
-            <button class="btn" id="createGraphBtn" onclick="window.open('creer.html')">
-                <i class="fas fa-plus"></i> Ajouter un graphe
-            </button>
-
-          
-        </div>
+       <div class="header">
+    <h1>Mes graphes</h1>
+    <div>
+        <button class="btn" id="createGraphBtn" onclick="window.open('creer.html')">
+            <i class="fas fa-plus"></i> Ajouter un graphe
+        </button>
+        <button class="btn" onclick="creerDossier()">
+            <i class="fas fa-folder-plus"></i> Nouveau dossier
+        </button>
+    </div>
+</div>
 
 
          <?php include 'cartes_graphes.php'; ?>
