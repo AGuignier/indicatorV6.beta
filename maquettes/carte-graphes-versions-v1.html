@@ -95,6 +95,13 @@
             line-height: 1.45;
         }
 
+        .card-version {
+            margin: 6px 0 0;
+            color: var(--gray);
+            font-size: 0.75rem;
+            line-height: 1.35;
+        }
+
         .card-versions {
             display: grid;
             gap: 4px;
@@ -517,9 +524,9 @@
         <article class="graph-card" aria-labelledby="cardTitle">
             <header class="graph-card-header">
                 <div>
-                    <p class="eyebrow" id="cardVersion">Version 3 · 03/03/2026</p>
                     <h1 id="cardTitle">Actions par programme</h1>
                     <p class="card-subtitle">Jeu de données annuel</p>
+                    <p class="card-version" id="cardVersion">Version 3 · 03/03/2026</p>
                     <ul class="card-versions" id="cardVersions" aria-label="3 dernières versions">
                         <li><span>Version 1</span><time datetime="2026-01-05">05/01/2026</time></li>
                         <li><span>Version 2</span><time datetime="2026-02-12">12/02/2026</time></li>
