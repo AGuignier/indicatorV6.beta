@@ -282,6 +282,28 @@ function graphVersionJsonEncode($value): string {
     return $json;
 }
 
+function graphVersionApplyMetadata(string $html, int $version, string $dateCreation): string {
+    $timestamp = strtotime($dateCreation);
+    $date = $timestamp !== false ? date('d/m/Y', $timestamp) : $dateCreation;
+    $label = 'Version ' . $version . ' · création : ' . $date;
+    $block = '<div id="graph-version-meta" style="position:fixed;top:8px;right:8px;z-index:9999;'
+        . 'padding:4px 8px;border-radius:999px;background:#eef1ff;color:#4361ee;'
+        . 'font:600 12px Arial,sans-serif;pointer-events:none;">'
+        . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</div>';
+
+    if (preg_match('/<div\b[^>]*\bid=["\']graph-version-meta["\'][^>]*>.*?<\/div>/is', $html, $matches, PREG_OFFSET_CAPTURE)) {
+        $position = $matches[0][1];
+        return substr($html, 0, $position) . $block . substr($html, $position + strlen($matches[0][0]));
+    }
+
+    if (preg_match('/<body\b[^>]*>/i', $html, $matches, PREG_OFFSET_CAPTURE)) {
+        $position = $matches[0][1] + strlen($matches[0][0]);
+        return substr($html, 0, $position) . $block . substr($html, $position);
+    }
+
+    return $block . $html;
+}
+
 function graphVersionReplaceArrayProperty(string $text, string $property, string $json, int $offset = 0): array {
     $pattern = '/\b' . preg_quote($property, '/') . '\s*:\s*\[/i';
     if (!preg_match($pattern, $text, $matches, PREG_OFFSET_CAPTURE, $offset)) {

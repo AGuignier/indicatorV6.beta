@@ -22,6 +22,7 @@ if ($progressStream) {
 require_once __DIR__ . '/init.php';
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/storage.php';
+require_once __DIR__ . '/graph_version_tools.php';
 
 function emitEvent(string $type, array $data = []): void {
     global $progressStream;
@@ -540,12 +541,21 @@ ob_start();
 <?php
 $finalHtml = ob_get_clean();
 
+$versionSelect = in_array('version', $graphColumns, true) ? 'version' : '1 AS version';
+$metaStmt = $pdo->prepare("SELECT date_creation, $versionSelect FROM graphes WHERE id = ?");
+$metaStmt->execute([$idGraphe]);
+$meta = $metaStmt->fetch();
+$versionNumber = (int)($meta['version'] ?? 1);
+$createdAt = (string)($meta['date_creation'] ?? date('Y-m-d H:i:s'));
+$finalHtml = graphVersionApplyMetadata($finalHtml, $versionNumber, $createdAt);
+
 $userId = (int)($_SESSION['user_id'] ?? 0);
 if ($userId > 0) {
     try {
         $dir = graphStorageDir($userId, (int)$idGraphe);
         file_put_contents($dir . '/donnees.csv', $donnees);
         $savedHtml = "<!DOCTYPE html><html lang='fr'><head><meta charset='UTF-8'><style>table{display:none !important} body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;} canvas,svg,img,body>div{max-width:80vw !important;max-height:80vh !important;width:auto !important;height:auto !important;object-fit:contain;}</style></head><body>" . $graphHtml . "</body></html>";
+        $savedHtml = graphVersionApplyMetadata($savedHtml, $versionNumber, $createdAt);
         file_put_contents($dir . '/graphe.html', $savedHtml);
 
         $graphColumns = $pdo->query('SHOW COLUMNS FROM graphes')->fetchAll(PDO::FETCH_COLUMN);

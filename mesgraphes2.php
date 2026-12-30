@@ -173,6 +173,7 @@ $menuHtml = ob_get_clean();
 
         .version-row {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
@@ -223,7 +224,8 @@ $menuHtml = ob_get_clean();
             font-weight: 700;
         }
 
-        .version-execute {
+        .version-execute,
+        .version-edit {
             min-height: 30px;
             flex: 0 0 auto;
             padding: 5px 8px;
@@ -234,6 +236,15 @@ $menuHtml = ob_get_clean();
             font-size: 0.72rem;
             font-weight: 700;
             cursor: pointer;
+        }
+
+        .version-edit {
+            background: #ffffff;
+            color: var(--primary);
+        }
+
+        .version-edit:hover {
+            background: #eef1ff;
         }
 
         .version-add {
@@ -417,7 +428,7 @@ $menuHtml = ob_get_clean();
                 </div>
                 <button class="version-close" type="button" data-close="addVersionModal" aria-label="Fermer">×</button>
             </header>
-            <p class="version-intro">La requête du graphe origine sera réutilisée avec ce nouveau jeu de données.</p>
+            <p class="version-intro" id="addVersionIntro">La requête du graphe origine sera réutilisée avec ce nouveau jeu de données.</p>
             <form class="version-form" id="addVersionForm">
                 <label for="versionData">Données</label>
                 <textarea id="versionData" placeholder="Collez ici le jeu de données…" required></textarea>
@@ -443,7 +454,8 @@ $menuHtml = ob_get_clean();
             folders: [],
             graphs: [],
             active: {},
-            selectedRoot: null
+            selectedRoot: null,
+            editingId: null
         };
 
         const versionsModal = document.getElementById('versionsModal');
@@ -536,6 +548,9 @@ $menuHtml = ob_get_clean();
 
         function closeModal(modal) {
             modal.hidden = true;
+            if (modal === addVersionModal) {
+                state.editingId = null;
+            }
             const anyOpen = Boolean(document.querySelector('.version-modal:not([hidden])'));
             document.body.classList.toggle('version-modal-open', anyOpen);
             const target = modal.returnFocus;
@@ -673,6 +688,7 @@ $menuHtml = ob_get_clean();
                 const item = document.createElement('li');
                 const row = makeElement('div', `version-row${version.id === activeVersion(graph).id ? ' selected' : ''}`);
                 const select = makeElement('button', 'version-select');
+                const edit = makeElement('button', 'version-edit', 'Modifier');
                 const execute = makeElement('button', 'version-execute', 'Exécuter');
                 const text = makeElement('span');
                 const name = makeElement('strong', '', `Version ${version.version}`);
@@ -690,13 +706,58 @@ $menuHtml = ob_get_clean();
                     renderVersions(graph);
                 });
 
+                edit.type = 'button';
+                edit.setAttribute('aria-label', `Modifier la version ${version.version}`);
+                edit.addEventListener('click', event => openVersionEditor(graph, version, event.currentTarget));
                 execute.type = 'button';
                 execute.setAttribute('aria-label', `Exécuter la version ${version.version}`);
                 execute.addEventListener('click', () => executeVersion(graph, version));
-                row.append(select, execute);
+                row.append(select, edit, execute);
                 item.append(row);
                 versionsList.append(item);
             });
+        }
+
+        async function openVersionEditor(graph, version, trigger) {
+            state.selectedRoot = graph.idgraphe_origine;
+            state.editingId = version.id;
+            addVersionForm.reset();
+            versionError.textContent = '';
+            fileStatus.textContent = 'Chargement des données…';
+            byId('addVersionTitle').textContent = 'Modifier la version';
+            byId('newVersionLabel').textContent = `Version ${version.version} · ${formatDate(version.date_creation)}`;
+            byId('addVersionIntro').textContent = 'Modifiez les données puis enregistrez. La requête et la forme du graphique seront conservées.';
+            versionData.disabled = true;
+            versionFile.disabled = true;
+            saveVersionButton.disabled = true;
+            openModal(addVersionModal, trigger);
+
+            try {
+                const url = graphUrl(version.lien_donnees);
+                if (!url) {
+                    throw new Error('Aucun fichier de données n’est associé à cette version.');
+                }
+                const response = await fetch(url);
+                const contentType = response.headers.get('Content-Type') || '';
+                if (!response.ok || response.redirected || contentType.includes('text/html')) {
+                    throw new Error('Impossible de charger les données de cette version.');
+                }
+                const content = await response.text();
+                if (state.editingId !== version.id) {
+                    return;
+                }
+                versionData.value = content;
+                versionData.disabled = false;
+                versionFile.disabled = false;
+                saveVersionButton.disabled = false;
+                fileStatus.textContent = 'Données actuelles chargées';
+            } catch (error) {
+                if (state.editingId !== version.id) {
+                    return;
+                }
+                versionError.textContent = error.message;
+                fileStatus.textContent = '';
+            }
         }
 
         function openVersions(rootId, trigger) {
@@ -756,9 +817,15 @@ $menuHtml = ob_get_clean();
                 showToast('Ce graphe ne contient pas les informations requises pour créer une version.');
                 return;
             }
+            state.editingId = null;
             addVersionForm.reset();
             versionError.textContent = '';
             fileStatus.textContent = '';
+            byId('addVersionTitle').textContent = 'Ajouter une version';
+            byId('addVersionIntro').textContent = 'La requête du graphe origine sera réutilisée avec ce nouveau jeu de données.';
+            versionData.disabled = false;
+            versionFile.disabled = false;
+            saveVersionButton.disabled = false;
             const nextVersion = Math.max(...graph.versions.map(version => version.version)) + 1;
             byId('newVersionLabel').textContent = `Version ${nextVersion} · date du jour`;
             openModal(addVersionModal, event.currentTarget);
@@ -789,6 +856,7 @@ $menuHtml = ob_get_clean();
             event.preventDefault();
             const graph = selectedGraph();
             const data = versionData.value.trim();
+            const editingId = state.editingId;
             if (!graph) {
                 return;
             }
@@ -798,16 +866,21 @@ $menuHtml = ob_get_clean();
                 return;
             }
 
+            const payload = { id: String(editingId || graph.idgraphe_origine), data: data };
+            if (editingId) {
+                payload.edit_id = String(editingId);
+            }
+
             saveVersionButton.disabled = true;
             versionError.textContent = '';
             try {
                 const result = await fetchJson('creer_version_graphe.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams({ id: String(graph.idgraphe_origine), data: data })
+                    body: new URLSearchParams(payload)
                 });
                 if (!result.success) {
-                    throw new Error(result.error || 'Erreur lors de la création de la version.');
+                    throw new Error(result.error || 'Erreur lors de l’enregistrement de la version.');
                 }
                 state.active[graph.idgraphe_origine] = result.id;
                 closeModal(addVersionModal);
@@ -816,7 +889,9 @@ $menuHtml = ob_get_clean();
                 if (updated) {
                     renderVersions(updated);
                 }
-                showToast(`Version ${result.version} enregistrée · colonnes vérifiées.`);
+                showToast(editingId
+                    ? `Version ${result.version} modifiée · colonnes vérifiées.`
+                    : `Version ${result.version} enregistrée · colonnes vérifiées.`);
             } catch (error) {
                 versionError.textContent = error.message;
             } finally {

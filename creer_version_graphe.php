@@ -19,6 +19,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 $userId = (int)($_SESSION['user_id'] ?? 0);
 $graphId = (int)($_POST['id'] ?? 0);
+$editId = (int)($_POST['edit_id'] ?? 0);
 $data = (string)($_POST['data'] ?? '');
 if ($userId <= 0) {
     graphVersionError(401, 'Session utilisateur requise.');
@@ -54,6 +55,9 @@ $selected = $stmt->fetch();
 if (!$selected) {
     graphVersionError(404, 'Graphe introuvable ou non autorisé.');
 }
+if ($editId > 0 && $editId !== (int)$selected['id']) {
+    graphVersionError(400, 'Le paramètre edit_id doit correspondre au graphe à modifier.');
+}
 
 $rootId = !empty($selected['idgraphe_origine']) ? (int)$selected['idgraphe_origine'] : (int)$selected['id'];
 $origin = $selected;
@@ -75,9 +79,10 @@ if (!is_array($originalValues) || !isset($originalValues[0]) || !is_array($origi
     graphVersionError(422, 'Les valeurs JSON du graphe origine sont invalides.');
 }
 $expectedColumns = array_keys($originalValues[0]);
-$originDir = __DIR__ . "/stockage/utilisateurs/$userId/graphes/$rootId";
-$oldDataPath = $originDir . '/donnees.csv';
-$htmlPath = $originDir . '/graphe.html';
+$sourceId = $editId > 0 ? $editId : $rootId;
+$sourceDir = __DIR__ . "/stockage/utilisateurs/$userId/graphes/$sourceId";
+$oldDataPath = $sourceDir . '/donnees.csv';
+$htmlPath = $sourceDir . '/graphe.html';
 
 if (!is_file($oldDataPath)) {
     graphVersionError(422, 'L’ancien jeu de données du graphe origine est introuvable ; la comparaison est impossible.');
@@ -127,6 +132,67 @@ if ($valeursJson === false) {
     graphVersionError(500, 'Impossible d’encoder les nouvelles valeurs.');
 }
 
+if ($editId > 0) {
+    $updatedHtml = graphVersionApplyMetadata(
+        $updatedHtml,
+        (int)$selected['version'],
+        (string)$selected['date_creation']
+    );
+
+    try {
+        $pdo->beginTransaction();
+        $lock = $pdo->prepare('SELECT id FROM graphes WHERE id = ? AND utilisateur = ? FOR UPDATE');
+        $lock->execute([$editId, $userId]);
+        if (!$lock->fetch()) {
+            throw new RuntimeException('Version introuvable.');
+        }
+
+        $sets = ['requete = :requete', 'valeurs = :valeurs', 'date_modification = CURRENT_TIMESTAMP'];
+        $params = [
+            ':requete' => $origin['requete'],
+            ':valeurs' => $valeursJson,
+            ':id' => $editId,
+            ':utilisateur' => $userId,
+        ];
+        if (in_array('lien_imagegraph', $columns, true)) {
+            $sets[] = 'lien_imagegraph = NULL';
+        }
+        $update = $pdo->prepare(
+            'UPDATE graphes SET ' . implode(', ', $sets) . ' WHERE id = :id AND utilisateur = :utilisateur'
+        );
+        $update->execute($params);
+
+        if (@file_put_contents($sourceDir . '/donnees.csv', $data) === false) {
+            throw new RuntimeException('Impossible d’enregistrer les données.');
+        }
+        if (@file_put_contents($sourceDir . '/graphe.html', $updatedHtml) === false) {
+            throw new RuntimeException('Impossible d’enregistrer le HTML.');
+        }
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        @file_put_contents($sourceDir . '/donnees.csv', $oldData);
+        @file_put_contents($sourceDir . '/graphe.html', $html);
+        graphVersionError(500, 'Erreur lors de la modification de la version. Les données précédentes ont été restaurées.');
+    }
+
+    echo json_encode([
+        'success' => true,
+        'mode' => 'updated',
+        'id' => $editId,
+        'version' => (int)$selected['version'],
+        'idgraphe_origine' => $rootId,
+        'html' => graphStorageUrl($userId, $editId, 'graphe.html'),
+        'csv' => graphStorageUrl($userId, $editId, 'donnees.csv'),
+        'rowCount' => $rowCount,
+        'comparison' => $comparison,
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 $newDir = null;
 try {
     $pdo->beginTransaction();
@@ -166,6 +232,11 @@ try {
     );
     $insertStmt->execute($insert);
     $newId = (int)$pdo->lastInsertId();
+
+    $dateStmt = $pdo->prepare('SELECT date_creation FROM graphes WHERE id = ?');
+    $dateStmt->execute([$newId]);
+    $createdAt = (string)$dateStmt->fetchColumn();
+    $updatedHtml = graphVersionApplyMetadata($updatedHtml, $nextVersion, $createdAt);
 
     $newDir = graphStorageDir($userId, $newId);
     if (@file_put_contents($newDir . '/donnees.csv', $data) === false) {
@@ -207,6 +278,7 @@ try {
 
 echo json_encode([
     'success' => true,
+    'mode' => 'created',
     'id' => $newId,
     'version' => $nextVersion,
     'idgraphe_origine' => $rootId,
