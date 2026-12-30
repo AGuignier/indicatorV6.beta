@@ -1,3 +1,8 @@
+<?php
+ob_start();
+include 'menu.php';
+$menuHtml = ob_get_clean();
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -369,7 +374,7 @@
 </head>
 <body>
     <div class="sidebar">
-        <?php include 'menu.php'; ?>
+        <?php echo $menuHtml; ?>
     </div>
 
     <div class="main-content">
