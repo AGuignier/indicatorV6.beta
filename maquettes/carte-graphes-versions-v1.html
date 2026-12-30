@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maquette V1 — Versions de graphes</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border: #e2e8f0;
+            --danger: #c0392b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #f5f7fa;
+            color: var(--dark);
+            font-family: Roboto, Arial, sans-serif;
+        }
+
+        button,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .graph-card {
+            width: min(100%, 380px);
+            overflow: hidden;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 18px rgba(33, 37, 41, 0.12);
+        }
+
+        .graph-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            margin: 0 0 5px;
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            font-size: 1.08rem;
+            line-height: 1.3;
+        }
+
+        h2 {
+            margin-bottom: 0;
+            font-size: 1.2rem;
+        }
+
+        .card-subtitle,
+        .modal-intro {
+            margin-bottom: 0;
+            color: var(--gray);
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .count-badge {
+            flex: 0 0 auto;
+            padding: 5px 8px;
+            border-radius: 999px;
+            background: #eef1ff;
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .graph-preview {
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            background: var(--light);
+        }
+
+        .graph-preview svg {
+            width: 100%;
+            max-height: 150px;
+        }
+
+        .graph-card-footer {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            padding: 12px;
+            background: var(--light);
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            min-height: 36px;
+            padding: 8px 12px;
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn:hover {
+            border-color: var(--secondary);
+            background: var(--secondary);
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: #eef1ff;
+            color: var(--secondary);
+        }
+
+        .btn:focus-visible,
+        .icon-button:focus-visible,
+        .version-select:focus-visible,
+        .version-execute:focus-visible,
+        .chart-row:focus-visible,
+        .add-version-button:focus-visible,
+        .file-button:focus-visible {
+            outline: 3px solid rgba(67, 97, 238, 0.28);
+            outline-offset: 2px;
+        }
+
+        .modal-open {
+            overflow: hidden;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(33, 37, 41, 0.46);
+        }
+
+        .modal-panel {
+            width: min(100%, 440px);
+            max-height: calc(100vh - 40px);
+            overflow: auto;
+            padding: 20px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 18px 50px rgba(33, 37, 41, 0.24);
+        }
+
+        .modal-panel:focus {
+            outline: none;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .icon-button {
+            width: 32px;
+            height: 32px;
+            flex: 0 0 auto;
+            border: 0;
+            border-radius: 50%;
+            background: var(--light);
+            color: var(--gray);
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+
+        .icon-button:hover {
+            background: #e9ecef;
+            color: var(--dark);
+        }
+
+        .versions-list,
+        .charts-list {
+            display: grid;
+            gap: 8px;
+            margin: 16px 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .version-row,
+        .chart-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--dark);
+            text-align: left;
+        }
+
+        .version-row:hover,
+        .chart-row:hover {
+            border-color: var(--primary);
+            background: #f8faff;
+        }
+
+        .version-row.selected {
+            border-color: var(--primary);
+            background: #eef1ff;
+        }
+
+        .version-select {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+        }
+
+        .version-execute {
+            min-height: 30px;
+            flex: 0 0 auto;
+            padding: 5px 8px;
+            border: 1px solid var(--primary);
+            border-radius: 5px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .version-execute:hover {
+            border-color: var(--secondary);
+            background: var(--secondary);
+        }
+
+        .version-row strong,
+        .chart-row strong {
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .version-row time,
+        .chart-row small {
+            display: block;
+            margin-top: 3px;
+            color: var(--gray);
+            font-size: 0.76rem;
+        }
+
+        .version-state,
+        .row-action {
+            flex: 0 0 auto;
+            color: var(--primary);
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .add-version-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 10px;
+            border: 1px dashed var(--primary);
+            border-radius: 8px;
+            background: #f8faff;
+            color: var(--primary);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .add-version-button:hover {
+            background: #eef1ff;
+        }
+
+        .plus {
+            width: 24px;
+            height: 24px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        .form-group {
+            margin-top: 16px;
+        }
+
+        .form-group label:not(.file-button) {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            resize: vertical;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            color: var(--dark);
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            outline: 3px solid rgba(67, 97, 238, 0.15);
+        }
+
+        .file-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 9px;
+        }
+
+        .file-button {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 7px 11px;
+            border: 1px solid #27ae60;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #218653;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .file-button:hover {
+            background: #eafaf1;
+        }
+
+        .file-status {
+            color: var(--gray);
+            font-size: 0.76rem;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .form-error {
+            min-height: 18px;
+            margin: 7px 0 0;
+            color: var(--danger);
+            font-size: 0.78rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .chart-preview {
+            min-height: 230px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 8px;
+            background: var(--light);
+        }
+
+        .chart-preview svg {
+            width: 100%;
+            max-height: 230px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            z-index: 2000;
+            transform: translateX(-50%);
+            max-width: calc(100% - 32px);
+            padding: 10px 15px;
+            border-radius: 6px;
+            background: var(--dark);
+            color: #ffffff;
+            box-shadow: 0 5px 18px rgba(33, 37, 41, 0.22);
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 14px;
+            }
+
+            .modal {
+                padding: 12px;
+            }
+
+            .modal-panel {
+                max-height: calc(100vh - 24px);
+                padding: 16px;
+            }
+
+            .graph-card-footer {
+                gap: 6px;
+                padding: 10px;
+            }
+
+            .graph-card-footer .btn {
+                padding: 7px 5px;
+                font-size: 0.78rem;
+            }
+
+            .version-state {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <article class="graph-card" aria-labelledby="cardTitle">
+            <header class="graph-card-header">
+                <div>
+                    <h1 id="cardTitle">Actions par programme</h1>
+                    <p class="card-subtitle">Jeu de données annuel</p>
+                    <p class="eyebrow" id="cardVersion">Version 3 · 03/03/2026</p>
+                </div>
+                <span class="count-badge" id="versionCount">3 versions</span>
+            </header>
+            <div class="graph-preview" id="cardPreview"></div>
+            <footer class="graph-card-footer">
+                <button class="btn btn-outline" id="editButton" type="button">Modifier</button>
+                <button class="btn btn-outline" id="versionsButton" type="button" aria-haspopup="dialog" aria-controls="versionsModal">Versions</button>
+                <button class="btn" id="executeButton" type="button" aria-haspopup="dialog" aria-controls="chartModal">Exécuter</button>
+            </footer>
+        </article>
+    </main>
+
+    <div class="modal" id="versionsModal" hidden>
+        <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="versionsTitle" tabindex="-1">
+            <header class="modal-header">
+                <div>
+                    <p class="eyebrow">Jeu de données</p>
+                    <h2 id="versionsTitle">Versions</h2>
+                </div>
+                <button class="icon-button" type="button" data-close="versionsModal" aria-label="Fermer">×</button>
+            </header>
+            <p class="modal-intro">Sélectionnez une version ou ajoutez un nouveau jeu de données.</p>
+            <ul class="versions-list" id="versionsList"></ul>
+            <button class="add-version-button" id="addVersionButton" type="button" aria-haspopup="dialog" aria-controls="addVersionModal">
+                <span class="plus" aria-hidden="true">+</span>
+                Ajouter une version
+            </button>
+        </section>
+    </div>
+
+    <div class="modal" id="addVersionModal" hidden>
+        <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="addVersionTitle" tabindex="-1">
+            <header class="modal-header">
+                <div>
+                    <p class="eyebrow" id="newVersionLabel">Version 4</p>
+                    <h2 id="addVersionTitle">Ajouter une version</h2>
+                </div>
+                <button class="icon-button" type="button" data-close="addVersionModal" aria-label="Fermer">×</button>
+            </header>
+            <p class="modal-intro">Collez les données ou chargez un fichier, puis enregistrez.</p>
+            <form id="addVersionForm">
+                <div class="form-group">
+                    <label for="versionData">Données</label>
+                    <textarea id="versionData" placeholder="Collez ici le jeu de données…" required></textarea>
+                    <div class="file-row">
+                        <label class="file-button" for="versionFile">Charger fichier</label>
+                        <input class="visually-hidden" id="versionFile" type="file" accept=".txt,.csv,.tsv,.tab,.json,.md">
+                        <span class="file-status" id="fileStatus" aria-live="polite"></span>
+                    </div>
+                    <p class="form-error" id="versionError" role="alert"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" type="button" data-close="addVersionModal">Annuler</button>
+                    <button class="btn" type="submit">Enregistrer</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div class="modal" id="chartsModal" hidden>
+        <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="chartsTitle" tabindex="-1">
+            <header class="modal-header">
+                <div>
+                    <p class="eyebrow" id="chartsContext">Version 3 · 03/03/2026</p>
+                    <h2 id="chartsTitle">Choisir un graphique</h2>
+                </div>
+                <button class="icon-button" type="button" data-close="chartsModal" aria-label="Fermer">×</button>
+            </header>
+            <p class="modal-intro">Le graphique s’ouvrira après votre choix.</p>
+            <ul class="charts-list" id="chartsList"></ul>
+        </section>
+    </div>
+
+    <div class="modal" id="chartModal" hidden>
+        <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="chartTitle" tabindex="-1">
+            <header class="modal-header">
+                <div>
+                    <p class="eyebrow" id="chartContext">Version 3 · 03/03/2026</p>
+                    <h2 id="chartTitle">Actions par programme</h2>
+                </div>
+                <button class="icon-button" type="button" data-close="chartModal" aria-label="Fermer">×</button>
+            </header>
+            <div class="chart-preview" id="chartPreview"></div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="chooseChartButton" type="button" aria-haspopup="dialog" aria-controls="chartsModal">Choisir un graphique</button>
+                <button class="btn" type="button" data-close="chartModal">Fermer</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+        const versions = [
+            { id: 1, name: 'Version 1', date: '05/01/2026', iso: '2026-01-05', data: 'Programme;Actions\nAPIA-1;12' },
+            { id: 2, name: 'Version 2', date: '12/02/2026', iso: '2026-02-12', data: 'Programme;Actions\nAPIA-1;18' },
+            { id: 3, name: 'Version 3', date: '03/03/2026', iso: '2026-03-03', data: 'Programme;Actions\nAPIA-1;24' }
+        ];
+
+        const charts = [
+            { id: 'bars', name: 'Actions par programme', type: 'Histogramme' },
+            { id: 'pie', name: 'Répartition par statut', type: 'Graphique en secteurs' },
+            { id: 'line', name: 'Évolution mensuelle', type: 'Courbes' }
+        ];
+
+        const chartSvgs = {
+            bars: `<svg viewBox="0 0 320 160" role="img" aria-label="Histogramme des actions par programme" xmlns="http://www.w3.org/2000/svg">
+                <line x1="34" y1="132" x2="300" y2="132" stroke="#cbd5e1"/>
+                <line x1="34" y1="20" x2="34" y2="132" stroke="#cbd5e1"/>
+                <rect x="55" y="66" width="34" height="66" rx="4" fill="#4361ee"/>
+                <rect x="105" y="42" width="34" height="90" rx="4" fill="#4cc9f0"/>
+                <rect x="155" y="82" width="34" height="50" rx="4" fill="#4361ee"/>
+                <rect x="205" y="54" width="34" height="78" rx="4" fill="#3f37c9"/>
+                <rect x="255" y="92" width="34" height="40" rx="4" fill="#4cc9f0"/>
+                <g fill="#6c757d" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">
+                    <text x="72" y="148">P1</text>
+                    <text x="122" y="148">P2</text>
+                    <text x="172" y="148">P3</text>
+                    <text x="222" y="148">P4</text>
+                    <text x="272" y="148">P5</text>
+                </g>
+            </svg>`,
+            pie: `<svg viewBox="0 0 320 160" role="img" aria-label="Répartition des actions par statut" xmlns="http://www.w3.org/2000/svg">
+                <path d="M105 80 L105 28 A52 52 0 0 1 154 108 Z" fill="#4361ee"/>
+                <path d="M105 80 L154 108 A52 52 0 0 1 59 114 Z" fill="#4cc9f0"/>
+                <path d="M105 80 L59 114 A52 52 0 0 1 105 28 Z" fill="#3f37c9"/>
+                <g font-family="Arial, sans-serif" font-size="12" fill="#212529">
+                    <circle cx="205" cy="52" r="6" fill="#4361ee"/>
+                    <text x="220" y="56">Terminé</text>
+                    <circle cx="205" cy="82" r="6" fill="#4cc9f0"/>
+                    <text x="220" y="86">En cours</text>
+                    <circle cx="205" cy="112" r="6" fill="#3f37c9"/>
+                    <text x="220" y="116">À planifier</text>
+                </g>
+            </svg>`,
+            line: `<svg viewBox="0 0 320 160" role="img" aria-label="Évolution mensuelle des actions" xmlns="http://www.w3.org/2000/svg">
+                <line x1="34" y1="132" x2="300" y2="132" stroke="#cbd5e1"/>
+                <line x1="34" y1="20" x2="34" y2="132" stroke="#cbd5e1"/>
+                <polyline points="48,116 96,82 144,96 192,48 240,64 288,28" fill="none" stroke="#4361ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <g fill="#4cc9f0" stroke="#ffffff" stroke-width="2">
+                    <circle cx="48" cy="116" r="5"/>
+                    <circle cx="96" cy="82" r="5"/>
+                    <circle cx="144" cy="96" r="5"/>
+                    <circle cx="192" cy="48" r="5"/>
+                    <circle cx="240" cy="64" r="5"/>
+                    <circle cx="288" cy="28" r="5"/>
+                </g>
+                <g fill="#6c757d" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">
+                    <text x="48" y="148">Jan</text>
+                    <text x="96" y="148">Fév</text>
+                    <text x="144" y="148">Mar</text>
+                    <text x="192" y="148">Avr</text>
+                    <text x="240" y="148">Mai</text>
+                    <text x="288" y="148">Juin</text>
+                </g>
+            </svg>`
+        };
+
+        const versionsModal = document.getElementById('versionsModal');
+        const addVersionModal = document.getElementById('addVersionModal');
+        const chartsModal = document.getElementById('chartsModal');
+        const chartModal = document.getElementById('chartModal');
+        const versionsList = document.getElementById('versionsList');
+        const chartsList = document.getElementById('chartsList');
+        const addVersionForm = document.getElementById('addVersionForm');
+        const versionData = document.getElementById('versionData');
+        const versionFile = document.getElementById('versionFile');
+        const versionError = document.getElementById('versionError');
+        const fileStatus = document.getElementById('fileStatus');
+        const executeButton = document.getElementById('executeButton');
+        let currentVersionId = 3;
+        let currentChartId = 'bars';
+        let nextVersionId = 4;
+        let toastTimer = null;
+
+        function currentVersion() {
+            return versions.find(version => version.id === currentVersionId);
+        }
+
+        function openModal(modal, trigger) {
+            modal.returnFocus = trigger || document.activeElement;
+            modal.hidden = false;
+            document.body.classList.add('modal-open');
+            modal.querySelector('.modal-panel').focus();
+        }
+
+        function closeModal(modal) {
+            modal.hidden = true;
+            const anyModalOpen = Boolean(document.querySelector('.modal:not([hidden])'));
+            document.body.classList.toggle('modal-open', anyModalOpen);
+            const target = modal.returnFocus;
+            if (target && document.contains(target) && !target.closest('[hidden]')) {
+                target.focus();
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.hidden = false;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.hidden = true;
+            }, 2600);
+        }
+
+        function updateCard() {
+            const version = currentVersion();
+            document.getElementById('cardVersion').textContent = `${version.name} · ${version.date}`;
+            document.getElementById('versionCount').textContent = `${versions.length} version${versions.length > 1 ? 's' : ''}`;
+        }
+
+        function renderVersions() {
+            versionsList.replaceChildren();
+            versions.forEach(version => {
+                const item = document.createElement('li');
+                const row = document.createElement('div');
+                const selectButton = document.createElement('button');
+                const executeVersionButton = document.createElement('button');
+                const text = document.createElement('span');
+                const name = document.createElement('strong');
+                const date = document.createElement('time');
+                const state = document.createElement('span');
+                const selected = version.id === currentVersionId;
+
+                row.className = `version-row${selected ? ' selected' : ''}`;
+                selectButton.type = 'button';
+                selectButton.className = 'version-select';
+                selectButton.setAttribute('aria-pressed', String(selected));
+                executeVersionButton.type = 'button';
+                executeVersionButton.className = 'version-execute';
+                executeVersionButton.textContent = 'Exécuter';
+                executeVersionButton.setAttribute('aria-label', `Exécuter ${version.name}`);
+                executeVersionButton.setAttribute('aria-haspopup', 'dialog');
+                executeVersionButton.setAttribute('aria-controls', 'chartModal');
+                name.textContent = version.name;
+                date.textContent = version.date;
+                date.dateTime = version.iso;
+                state.className = 'version-state';
+                state.textContent = selected ? 'Actuelle' : 'Choisir';
+                text.append(name, date);
+                selectButton.append(text, state);
+                selectButton.addEventListener('click', () => {
+                    currentVersionId = version.id;
+                    renderVersions();
+                    updateCard();
+                    showToast(`${version.name} sélectionnée.`);
+                });
+                executeVersionButton.addEventListener('click', () => {
+                    currentVersionId = version.id;
+                    renderVersions();
+                    updateCard();
+                    openChart(currentChartId, executeButton);
+                });
+                row.append(selectButton, executeVersionButton);
+                item.append(row);
+                versionsList.append(item);
+            });
+        }
+
+        function renderCharts() {
+            chartsList.replaceChildren();
+            charts.forEach(chart => {
+                const item = document.createElement('li');
+                const button = document.createElement('button');
+                const text = document.createElement('span');
+                const name = document.createElement('strong');
+                const type = document.createElement('small');
+                const action = document.createElement('span');
+
+                button.type = 'button';
+                button.className = 'chart-row';
+                name.textContent = chart.name;
+                type.textContent = chart.type;
+                action.className = 'row-action';
+                action.textContent = 'Ouvrir →';
+                text.append(name, type);
+                button.append(text, action);
+                button.addEventListener('click', () => openChart(chart.id));
+                item.append(button);
+                chartsList.append(item);
+            });
+        }
+
+        function openChart(chartId, trigger) {
+            const chart = charts.find(item => item.id === chartId);
+            const version = currentVersion();
+            currentChartId = chart.id;
+            document.getElementById('chartTitle').textContent = chart.name;
+            document.getElementById('chartContext').textContent = `${version.name} · ${version.date}`;
+            document.getElementById('chartPreview').innerHTML = chartSvgs[chart.id];
+            document.getElementById('cardTitle').textContent = chart.name;
+            document.getElementById('cardPreview').innerHTML = chartSvgs[chart.id];
+            if (!chartsModal.hidden) {
+                closeModal(chartsModal);
+            }
+            if (!versionsModal.hidden) {
+                closeModal(versionsModal);
+            }
+            openModal(chartModal, trigger || executeButton);
+        }
+
+        document.getElementById('editButton').addEventListener('click', () => {
+            showToast('Maquette : action Modifier simulée.');
+        });
+
+        document.getElementById('versionsButton').addEventListener('click', event => {
+            renderVersions();
+            openModal(versionsModal, event.currentTarget);
+        });
+
+        document.getElementById('addVersionButton').addEventListener('click', event => {
+            addVersionForm.reset();
+            versionError.textContent = '';
+            fileStatus.textContent = '';
+            document.getElementById('newVersionLabel').textContent = `Version ${versions.length + 1} · date du jour`;
+            openModal(addVersionModal, event.currentTarget);
+        });
+
+        versionFile.addEventListener('change', () => {
+            const file = versionFile.files && versionFile.files[0];
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const content = String(reader.result || '');
+                const lineCount = content.split(/\r\n|\r|\n/).filter(line => line.trim() !== '').length;
+                versionData.value = content;
+                versionError.textContent = '';
+                fileStatus.textContent = `${file.name} · ${lineCount} ligne${lineCount > 1 ? 's' : ''}`;
+                versionFile.value = '';
+            };
+            reader.onerror = () => {
+                versionError.textContent = 'Impossible de lire ce fichier.';
+                fileStatus.textContent = '';
+                versionFile.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        });
+
+        addVersionForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const data = versionData.value.trim();
+            if (!data) {
+                versionError.textContent = 'Ajoutez des données ou chargez un fichier avant d’enregistrer.';
+                versionData.focus();
+                return;
+            }
+
+            const now = new Date();
+            const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const version = {
+                id: nextVersionId,
+                name: `Version ${versions.length + 1}`,
+                date: new Intl.DateTimeFormat('fr-FR').format(now),
+                iso: iso,
+                data: data
+            };
+            nextVersionId += 1;
+            versions.push(version);
+            currentVersionId = version.id;
+            renderVersions();
+            updateCard();
+            closeModal(addVersionModal);
+            showToast(`${version.name} enregistrée.`);
+        });
+
+        executeButton.addEventListener('click', () => {
+            openChart(currentChartId, executeButton);
+        });
+
+        document.getElementById('chooseChartButton').addEventListener('click', () => {
+            const version = currentVersion();
+            closeModal(chartModal);
+            document.getElementById('chartsContext').textContent = `${version.name} · ${version.date}`;
+            renderCharts();
+            openModal(chartsModal, executeButton);
+        });
+
+        document.querySelectorAll('[data-close]').forEach(button => {
+            button.addEventListener('click', () => {
+                closeModal(document.getElementById(button.dataset.close));
+            });
+        });
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', event => {
+                if (event.target === modal) {
+                    closeModal(modal);
+                }
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') {
+                return;
+            }
+            const openModals = Array.from(document.querySelectorAll('.modal:not([hidden])'));
+            const topModal = openModals[openModals.length - 1];
+            if (topModal) {
+                closeModal(topModal);
+            }
+        });
+
+        document.getElementById('cardPreview').innerHTML = chartSvgs.bars;
+        renderVersions();
+        renderCharts();
+        updateCard();
+    </script>
+</body>
+</html>
