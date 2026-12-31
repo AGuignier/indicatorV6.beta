@@ -5,13 +5,13 @@ function fluxJdbcDriverDefinitions(): array
 {
     return [
         'mysql' => [
-            'label' => 'MySQL (intégré)',
+            'label' => 'MySQL 8.x (intégré)',
             'prefix' => 'jdbc:mysql:',
             'placeholder' => 'jdbc:mysql://localhost:3306/indicator',
             'jar' => 'mysql-connector-j-8.4.0.jar',
         ],
         'mariadb' => [
-            'label' => 'MariaDB (intégré)',
+            'label' => 'MariaDB / XAMPP (intégré)',
             'prefix' => 'jdbc:mariadb:',
             'placeholder' => 'jdbc:mariadb://localhost:3306/indicator',
             'jar' => 'mariadb-java-client-3.4.1.jar',

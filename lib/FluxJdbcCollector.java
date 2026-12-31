@@ -129,7 +129,9 @@ public class FluxJdbcCollector {
                         throw new IllegalArgumentException("La requête JDBC n’a retourné aucune ligne.");
                     }
                     output.append("]}");
-                    System.out.print(output.toString());
+                    byte[] response = output.toString().getBytes(StandardCharsets.UTF_8);
+                    System.out.write(response, 0, response.length);
+                    System.out.flush();
                 }
             }
         }

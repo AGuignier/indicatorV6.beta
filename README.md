@@ -101,7 +101,7 @@ Installer et activer l’extension PHP `ssh2`. Le formulaire demande l’hôte, 
 
 ### Collecte JDBC
 
-Installer un **JDK** 11 ou supérieur. Les drivers MySQL, MariaDB, PostgreSQL, SQL Server et SQLite sont inclus dans `drivers/` et sélectionnables dans le formulaire ; `FLUX_JDBC_CLASSPATH` n’est pas nécessaire pour eux. Les versions, licences et empreintes SHA-256 sont documentées dans `drivers/README.md`.
+Installer un **JDK** 11 ou supérieur. Les drivers MySQL, MariaDB, PostgreSQL, SQL Server et SQLite sont inclus dans `drivers/` et sélectionnables dans le formulaire ; `FLUX_JDBC_CLASSPATH` n’est pas nécessaire pour eux. Pour XAMPP/MariaDB, choisir **MariaDB / XAMPP (intégré)** et une URL `jdbc:mariadb:`, même si la version affichée commence par `5.5.5-`. Les versions, licences et empreintes SHA-256 sont documentées dans `drivers/README.md`.
 
 `FLUX_JAVA_BIN` permet de préciser `java.exe` si Java n’est pas dans le PATH, et `FLUX_JDBC_TIMEOUT` limite la durée de la requête. `FLUX_JDBC_CLASSPATH` reste utilisé pour le choix **Driver personnalisé** ou pour ajouter des libraries supplémentaires.
 
