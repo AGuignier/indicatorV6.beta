@@ -180,6 +180,14 @@
     font-size: 0.82rem;
 }
 
+#analysis-html {
+    min-height: 320px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    tab-size: 4;
+}
+
 .analysis-file-row {
     display: flex;
     flex-wrap: wrap;

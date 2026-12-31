@@ -296,6 +296,20 @@
     outline-offset: 3px;
 }
 
+.report-analysis-marker {
+    margin: 8px 0;
+    padding: 3px 8px;
+    border: 1px dashed #94a3b8;
+    border-radius: 4px;
+    color: var(--gray, #6c757d);
+    font-size: 11px;
+}
+
+.report-analysis-marker.ProseMirror-selectednode {
+    outline: 3px solid rgba(67, 97, 238, 0.35);
+    outline-offset: 3px;
+}
+
 .report-graph-modal-open {
     overflow: hidden;
 }
@@ -313,7 +327,7 @@
 .report-graph-dialog {
     display: flex;
     flex-direction: column;
-    width: min(760px, 100%);
+    width: min(1100px, 100%);
     max-height: 88vh;
     padding: 20px;
     border-radius: 8px;
@@ -341,6 +355,33 @@
     background: transparent;
     font-size: 20px;
     cursor: pointer;
+}
+
+.report-insert-lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    min-height: 0;
+}
+
+.report-insert-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.report-insert-column h3 {
+    margin: 16px 0 0;
+    font-size: 16px;
+}
+
+.report-insert-lists .report-graph-list {
+    max-height: 52vh;
+    margin: 10px 0;
+}
+
+.report-analysis-item {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .report-graph-list {
@@ -461,6 +502,15 @@
 
     .report-graph-dialog {
         padding: 16px;
+    }
+
+    .report-insert-lists {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+
+    .report-insert-lists .report-graph-list {
+        max-height: 300px;
     }
 
     .report-graph-item {

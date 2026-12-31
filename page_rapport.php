@@ -48,9 +48,6 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 <a class="back-button report-button secondary" href="Rapports.php">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour
                 </a>
-                <button type="button" id="insert-analysis" class="report-button secondary">
-                    <i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i> Insérer une analyse
-                </button>
                 <button type="button" id="save-report" class="save-button report-button">
                     <i class="fas fa-save" aria-hidden="true"></i> Enregistrer
                 </button>
@@ -117,8 +114,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                     type="button"
                     id="graph-context-add"
                     class="graph-context-add"
-                    title="Ajouter un graphique"
-                    aria-label="Ajouter un graphique à cet endroit"
+                    title="Ajouter un graphique ou une analyse"
+                    aria-label="Ajouter un graphique ou une analyse à cet endroit"
                     hidden
                 >+</button>
             </div>
@@ -141,15 +138,26 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <div id="report-graph-modal" class="report-graph-modal" hidden>
         <div class="report-graph-dialog" role="dialog" aria-modal="true" aria-labelledby="report-graph-modal-title">
             <div class="report-graph-modal-header">
-                <div id="report-graph-modal-title" class="report-graph-modal-title">Ajouter un graphique</div>
+                <div id="report-graph-modal-title" class="report-graph-modal-title">Ajouter un graphique ou une analyse</div>
                 <button
                     type="button"
                     id="report-graph-modal-close"
                     class="report-graph-modal-close"
-                    aria-label="Fermer la liste des graphiques"
+                    aria-label="Fermer la liste des graphiques et analyses"
                 ><i class="fas fa-times" aria-hidden="true"></i></button>
             </div>
-            <div id="report-graph-list" class="report-graph-list"></div>
+            <div class="report-insert-lists">
+                <section class="report-insert-column" aria-labelledby="report-graph-list-title">
+                    <h3 id="report-graph-list-title">Graphiques</h3>
+                    <div id="report-graph-list" class="report-graph-list"></div>
+                    <div id="report-graph-list-status" class="report-graph-modal-status" role="status" aria-live="polite"></div>
+                </section>
+                <section class="report-insert-column" aria-labelledby="report-analysis-list-title">
+                    <h3 id="report-analysis-list-title">Analyses</h3>
+                    <div id="report-analysis-list" class="report-graph-list report-analysis-list"></div>
+                    <div id="report-analysis-list-status" class="report-graph-modal-status" role="status" aria-live="polite"></div>
+                </section>
+            </div>
             <div id="report-graph-modal-status" class="report-graph-modal-status" role="status" aria-live="polite"></div>
             <div class="report-graph-modal-actions">
                 <button type="button" id="report-graph-cancel" class="report-button secondary">Annuler</button>
@@ -169,8 +177,6 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <script src="assets/report-export.js"></script>
     <script type="module" src="assets/editor.js"></script>
     <script src="assets/report-graphs.js" defer></script>
-    <script src="assets/analysis-picker.js" defer></script>
-    <script src="assets/report-analyses.js" defer></script>
     <script src="assets/page_rapport.js" defer></script>
 </body>
 </html>

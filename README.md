@@ -161,11 +161,11 @@ Sur une base existante, importer dans l’ordre :
 
 Pour une installation vierge, `base_indicator.sql` contient déjà ces deux évolutions : ne pas rejouer la seconde migration sur cette base. Activer les extensions PHP `pdo_mysql`, `pdo_sqlite`, `dom`, `curl` et `mbstring`. Configurer `DB_HOST`, `DB_NAME`, `DB_USER` et `DB_PASS`, ainsi que les paramètres Mistral existants dans `init.php`, sans committer de clé API. Les imports Excel utilisent les composants inclus dans `src/`. Exécuter `composer install` uniquement pour les exports PowerPoint.
 
-### Insertion dans les rapports et présentations
+### Enregistrement et insertion dans les rapports et présentations
 
-Dans `voir_analyse.php`, choisir un rapport puis cliquer sur **Enregistrer** dans l’éditeur après insertion. Le bouton **Insérer une analyse** de `page_rapport.php` ouvre également le sélecteur d’analyses. Le contenu est inséré dans Tiptap et nettoyé avec DOMPurify dans le navigateur.
+Dans `voir_analyse.php`, le formulaire **Enregistrer le texte HTML** permet de modifier et de réenregistrer le fragment de l’analyse. Dans `page_rapport.php`, le bouton **+** ouvre deux listes : **Graphiques** et **Analyses**. Les graphiques sont toujours insérés comme images. Les analyses sont nettoyées avec DOMPurify puis insérées en HTML dans Tiptap, entre deux marqueurs `<div data-report-analysis-marker="debut|fin" data-analyse-id="…">` conservés dans le HTML du rapport pour les versions futures. Leurs libellés ne sont visibles que dans l’éditeur.
 
-Pour une présentation, choisir une présentation associée à l’utilisateur ou créer une nouvelle présentation. L’analyse est enregistrée comme slide autonome avec une copie assainie de son HTML. La section **Analyses insérées** de `creerPresentation.php` permet de la voir ou de la supprimer ; l’enregistrement des slides graphiques la conserve. Si l’analyse source est supprimée, la copie déjà insérée reste disponible. `export_presentation.php` convertit ce fragment en texte structuré dans le PPTX, y compris sans page de garde, et vérifie la session et la propriété lorsqu’une analyse est présente.
+Pour une présentation, le bouton **Insérer une analyse** de `creerPresentation.php` permet de choisir une présentation associée à l’utilisateur ou d’en créer une nouvelle. L’analyse est enregistrée comme slide autonome avec une copie assainie de son HTML. La section **Analyses insérées** permet de la voir ou de la supprimer ; l’enregistrement des slides graphiques la conserve. Si l’analyse source est supprimée, la copie déjà insérée reste disponible. `export_presentation.php` convertit ce fragment en texte structuré dans le PPTX, y compris sans page de garde, et vérifie la session et la propriété lorsqu’une analyse est présente.
 
 Les anciens endpoints de présentation sont conservés pour la compatibilité de leurs pages existantes. Les nouveaux endpoints `inserer_analyse_presentation.php`, `get_presentation_analyses.php` et `supprimer_analyse_presentation.php` exigent l’authentification, la propriété et un jeton CSRF pour les écritures. Les requêtes des analyses utilisent PDO avec des instructions préparées.
 
@@ -175,12 +175,17 @@ Les tests Mistral utilisent un callable simulé : ils ne consomment pas l’API
 
 ```bash
 php test/analyse_test.php
+php test/report_analysis_test.php
 ANALYSE_TEST_DATABASE=1 DB_NAME=indicator_analyse_test DB_USER=votre_utilisateur DB_PASS=votre_mot_de_passe php test/analyse_repository_test.php
 php -l analyse.php
+php -l analyse_actions.php
 php -l traitement_analyse.php
+php -l voir_analyse.php
+php -l page_rapport.php
 php -l presentation_repository.php
 php -l export_presentation.php
 node --check assets/analyse-form.js
 node --check assets/presentation-analyses.js
-node --check assets/report-analyses.js
+node --check assets/report-graphs.js
+node --check assets/word-document.js
 ```
