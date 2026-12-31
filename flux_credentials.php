@@ -1,16 +1,20 @@
 <?php
 declare(strict_types=1);
 
+final class FluxConfigurationException extends RuntimeException
+{
+}
+
 function fluxCredentialKey(): string
 {
     $encoded = getenv('FLUX_CREDENTIAL_KEY');
     if (!is_string($encoded) || $encoded === '') {
-        throw new RuntimeException('FLUX_CREDENTIAL_KEY doit être configuré pour enregistrer les identifiants SFTP et JDBC.');
+        throw new FluxConfigurationException('FLUX_CREDENTIAL_KEY doit être configuré pour enregistrer les identifiants SFTP et JDBC.');
     }
 
     $key = base64_decode($encoded, true);
     if (!is_string($key) || strlen($key) !== 32) {
-        throw new RuntimeException('FLUX_CREDENTIAL_KEY doit contenir une clé de 32 octets encodée en base64.');
+        throw new FluxConfigurationException('FLUX_CREDENTIAL_KEY doit contenir une clé de 32 octets encodée en base64.');
     }
 
     return $key;

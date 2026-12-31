@@ -45,7 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         );
         header('Location: mesflux.php');
         exit();
-    } catch (InvalidArgumentException | FluxNotFoundException $error) {
+    } catch (InvalidArgumentException | FluxNotFoundException | FluxConfigurationException $error) {
         $errorMessage = $error->getMessage();
     } catch (Throwable $error) {
         error_log($error->getMessage());

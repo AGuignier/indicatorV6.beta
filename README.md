@@ -91,7 +91,9 @@ Les mots de passe SFTP et JDBC sont chiffrés avec AES-256-GCM avant écriture e
 php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
 ```
 
-Puis définir `FLUX_CREDENTIAL_KEY` avec le résultat. `APP_TIMEZONE` définit le fuseau des planifications et vaut `UTC` par défaut, par exemple `APP_TIMEZONE=Europe/Paris`. Conserver cette clé sauvegardée : sans elle, les identifiants existants ne peuvent plus être déchiffrés.
+Puis définir `FLUX_CREDENTIAL_KEY` avec le résultat. Sous XAMPP Windows, ouvrir **Apache → Config → Apache (httpd.conf)**, ajouter `SetEnv FLUX_CREDENTIAL_KEY "VOTRE_CLE_BASE64"` avec la clé générée, puis redémarrer Apache. Ne jamais committer ni partager cette clé. Si la base JDBC n’a pas de mot de passe, laisser le champ vide : aucune clé n’est nécessaire pour enregistrer ce flux.
+
+`APP_TIMEZONE` définit le fuseau des planifications et vaut `UTC` par défaut, par exemple `APP_TIMEZONE=Europe/Paris`. Conserver cette clé sauvegardée : sans elle, les identifiants existants ne peuvent plus être déchiffrés.
 
 ### Collecte SFTP
 
