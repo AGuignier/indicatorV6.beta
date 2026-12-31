@@ -71,7 +71,7 @@ try {
                                 <?php endif; ?>
                             <?php endif; ?>
                         </div>
-                        <footer class="flux-card-actions">
+                        <footer class="flux-card-actions<?= $flux['type'] !== 'manuel' ? ' with-collection' : '' ?>">
                             <a class="flux-button secondary" href="flux.php?id=<?= (int) $flux['id'] ?>">Modifier</a>
                             <button
                                 type="button"
@@ -81,6 +81,15 @@ try {
                                 data-flux-name="<?= fluxEscape((string) $flux['nom']) ?>"
                                 data-flux-type="<?= fluxEscape((string) $flux['type']) ?>"
                             >Versions (<?= (int) $flux['nb_versions'] ?>)</button>
+                            <?php if ($flux['type'] !== 'manuel'): ?>
+                                <form method="post" action="flux_collect.php">
+                                    <input type="hidden" name="csrf_token" value="<?= fluxEscape(fluxCsrfToken()) ?>">
+                                    <input type="hidden" name="id" value="<?= (int) $flux['id'] ?>">
+                                    <button type="submit" class="flux-button" title="Exécuter une collecte maintenant">
+                                        <i class="fas fa-sync-alt"></i> Collecter
+                                    </button>
+                                </form>
+                            <?php endif; ?>
                             <form method="post" action="flux_actions.php" data-flux-delete data-flux-name="<?= fluxEscape((string) $flux['nom']) ?>">
                                 <input type="hidden" name="csrf_token" value="<?= fluxEscape(fluxCsrfToken()) ?>">
                                 <input type="hidden" name="action" value="delete">

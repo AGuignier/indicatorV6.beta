@@ -153,6 +153,10 @@
     background: #f8f9fa;
 }
 
+.flux-card-actions.with-collection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .flux-card-actions form {
     display: flex;
 }
@@ -550,7 +554,8 @@
 }
 
 @media (max-width: 560px) {
-    .flux-card-actions {
+    .flux-card-actions,
+    .flux-card-actions.with-collection {
         grid-template-columns: 1fr;
     }
 

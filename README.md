@@ -111,6 +111,8 @@ FLUX_JDBC_TIMEOUT=60
 
 `lib/FluxJdbcCollector.java` est lancé par PHP en mode source Java. La connexion est en lecture seule, la requête est limitée à 10 000 lignes et seul un `SELECT` ou `WITH` sans instruction de modification est accepté. Le mot de passe est transmis au processus Java par son environnement, jamais dans les arguments de la commande.
 
+Sous XAMPP Windows, installer un **JDK** 11 ou supérieur et **MySQL Connector/J**, puis ajouter dans `httpd.conf` les chemins réellement installés, par exemple `SetEnv FLUX_JAVA_BIN "C:\Program Files\Java\jdk-21\bin\java.exe"` et `SetEnv FLUX_JDBC_CLASSPATH "C:\xampp\drivers\mysql-connector-j.jar"`, avant de redémarrer Apache. Le bouton **Collecter** de la carte permet de relancer la collecte sur un flux existant, notamment pour créer sa version 1 après correction de la configuration.
+
 ### Planification
 
 Les fréquences disponibles sont jour, semaine, mois, 2 mois, 3 mois, 4 mois, 6 mois et année. Les collectes hebdomadaires utilisent un jour de semaine ; les autres utilisent une heure et un jour du mois. Les fréquences intervalle et annuelle utilisent aussi un mois de référence. Les dates inexistantes sont ignorées, par exemple le 31 avril ou le 29 février une année non bissextile.
