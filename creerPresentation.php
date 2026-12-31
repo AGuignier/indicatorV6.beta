@@ -1,11 +1,21 @@
+<?php
+require_once __DIR__ . '/analyse_bootstrap.php';
+$analyseCsrfToken = analyseCsrfToken();
+$analyseFlash = analyseConsumeFlash();
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="analyse-csrf" content="<?= analyseEscape($analyseCsrfToken) ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Créer une Présentation</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="./style2.css">
+    <link rel="stylesheet" href="assets/analyses.css">
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" defer></script>
+    <script src="assets/analysis-picker.js" defer></script>
+    <script src="assets/presentation-analyses.js" defer></script>
     <style>
         /* Styles de la popup de sélection des graphes (à déplacer dans style2.css si voulu) */
         #graph-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
@@ -37,11 +47,17 @@
 
      <!-- Contenu principal -->
     <div class="main-content">
+        <?php if ($analyseFlash): ?>
+            <div class="analyses-alert <?= $analyseFlash['type'] === 'success' ? '' : 'error' ?>" role="status"><?= analyseEscape((string) $analyseFlash['message']) ?></div>
+        <?php endif; ?>
         <div class="header">
             <h1 class="page-title" style="margin-left: 30px;">Créer une Présentation PowerPoint</h1>
             <div class="header-actions">
                 <button class="back-button" onclick="showConfirmationPopup()">
                     <i class="fas fa-arrow-left"></i> Retour
+                </button>
+                <button type="button" class="save-button" id="insert-analysis-presentation">
+                    <i class="fas fa-magnifying-glass-chart"></i> Insérer une analyse
                 </button>
                 <button class="save-button" onclick="savePresentation()">
                     <i class="fas fa-save"></i> Enregistrer
@@ -152,6 +168,11 @@
             <i class="fas fa-plus-circle"></i>
             <span>Ajouter une nouvelle partie</span>
         </div>
+        <section class="analysis-insert-card" id="presentation-analyses" hidden>
+            <h2>Analyses insérées</h2>
+            <p class="analysis-form-help">Ces slides sont conservés lors de l’enregistrement des graphiques.</p>
+            <div id="presentation-analyses-list" class="analysis-presentation-list"></div>
+        </section>
     </div>
 
     <div class="modal" id="graphTitleModal" style="display: none;">
@@ -194,9 +215,10 @@
         // Compteur pour les IDs uniques
         let slideCounter = 2;
         const presentationGraphs = {};
+        window.presentationGraphs = presentationGraphs;
         let partieCounter = 1;
         const presentationCovers = {};
-        let currentPresentationId = null; // null si création, entier si modification
+        var currentPresentationId = null; // null si création, entier si modification
 
 
         // ========== Popup de confirmation ==========

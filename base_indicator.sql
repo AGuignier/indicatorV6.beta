@@ -110,8 +110,10 @@ CREATE TABLE `slides` (
   `ordre` int(11) DEFAULT NULL,
   `commentaire` text DEFAULT NULL,
   `partie` int(11) DEFAULT NULL,
+  `id_analyse` int(10) unsigned DEFAULT NULL,
+  `contenu_html` longtext DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2147483648 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Table structure for table `utilisateur_presentation` */
 
@@ -123,6 +125,23 @@ CREATE TABLE `utilisateur_presentation` (
   CONSTRAINT `utilisateur_presentation_ibfk_1` FOREIGN KEY (`id_utilisateur`) REFERENCES `utilisateurs` (`id`),
   CONSTRAINT `utilisateur_presentation_ibfk_2` FOREIGN KEY (`id_presentation`) REFERENCES `presentations` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+/*Table structure for table `analyses` */
+
+CREATE TABLE `analyses` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `idutilisateur` int(11) NOT NULL,
+  `nom` varchar(255) NOT NULL,
+  `question` text NOT NULL,
+  `donnees` longtext NOT NULL,
+  `requete` text DEFAULT NULL,
+  `resultats` longtext DEFAULT NULL,
+  `contenu_html` longtext NOT NULL,
+  `date_creation` datetime NOT NULL DEFAULT current_timestamp(),
+  `date_modification` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_analyses_utilisateur` (`idutilisateur`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 /*Table structure for table `utilisateurs` */
 

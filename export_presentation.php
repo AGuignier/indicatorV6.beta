@@ -11,6 +11,7 @@ ob_start();
 // 2. Chargement des dépendances via Composer et connexion à la base
 require_once 'vendor/autoload.php';
 require_once 'db_connect.php';
+require_once 'analyse_repository.php';
 
 use PhpOffice\PhpPresentation\PhpPresentation;
 use PhpOffice\PhpPresentation\IOFactory;
@@ -22,17 +23,54 @@ use PhpOffice\PhpPresentation\Shape\AutoShape;
 use PhpOffice\PhpPresentation\Style\Outline;
 
 // 3. Vérification du paramètre ID de la présentation
-if (!isset($_GET['presentationId']) || empty($_GET['presentationId'])) {
+if (empty($_GET['presentationId']) && empty($_GET['id'])) {
     ob_end_clean(); // Nettoie le tampon si on doit s'arrêter
     die("ID de présentation manquant.");
 }
 
-$presentationId = intval($_GET['presentationId']);
+$presentationId = intval($_GET['presentationId'] ?? $_GET['id'] ?? 0);
 
 // Format d'export : pptx (défaut) ou pdf
 $format = strtolower($_GET['format'] ?? 'pptx');
 if (!in_array($format, ['pptx', 'pdf'])) {
     $format = 'pptx';
+}
+
+$presentationQuery = $conn->prepare("SELECT nom FROM presentations WHERE id = ?");
+$presentationQuery->bind_param("i", $presentationId);
+$presentationQuery->execute();
+$presentationData = $presentationQuery->get_result()->fetch_assoc();
+$presentationQuery->close();
+if (!$presentationData) {
+    ob_end_clean();
+    http_response_code(404);
+    die("Présentation introuvable.");
+}
+$presentationName = (string)$presentationData['nom'];
+
+$hasAnalysisColumn = $conn->query("SHOW COLUMNS FROM slides LIKE 'id_analyse'")->num_rows > 0;
+$hasAnalysisSlides = false;
+if ($hasAnalysisColumn) {
+    $analysisQuery = $conn->prepare("SELECT id FROM slides WHERE idpresentation = ? AND id_analyse IS NOT NULL LIMIT 1");
+    $analysisQuery->bind_param("i", $presentationId);
+    $analysisQuery->execute();
+    $hasAnalysisSlides = $analysisQuery->get_result()->num_rows > 0;
+    $analysisQuery->close();
+}
+if ($hasAnalysisSlides) {
+    $userId = analyseCurrentUserId();
+    if ($userId <= 0) {
+        ob_end_clean();
+        http_response_code(401);
+        die("Authentification requise.");
+    }
+    try {
+        analyseFindPresentation($presentationId, $userId);
+    } catch (AnalyseNotFoundException $error) {
+        ob_end_clean();
+        http_response_code(404);
+        die("Présentation introuvable.");
+    }
 }
 
 // 4. Récupération des informations de style du THÈME ID = 1
@@ -60,6 +98,33 @@ $partsQuery = $conn->prepare("SELECT * FROM page_garde WHERE id_presentation = ?
 $partsQuery->bind_param("i", $presentationId);
 $partsQuery->execute();
 $partsResult = $partsQuery->get_result();
+$parts = [];
+while ($partData = $partsResult->fetch_assoc()) {
+    $partData['synthetic'] = false;
+    $parts[(int)$partData['partie']] = $partData;
+}
+$partsQuery->close();
+
+$partSlidesQuery = $conn->prepare("SELECT DISTINCT partie FROM slides WHERE idpresentation = ? ORDER BY partie ASC");
+$partSlidesQuery->bind_param("i", $presentationId);
+$partSlidesQuery->execute();
+$partSlidesResult = $partSlidesQuery->get_result();
+while ($partRow = $partSlidesResult->fetch_assoc()) {
+    $partNumber = (int)$partRow['partie'];
+    if (!isset($parts[$partNumber])) {
+        $parts[$partNumber] = [
+            'partie' => $partNumber,
+            'titre' => $presentationName,
+            'sous_titre' => '',
+            'auteur' => '',
+            'date' => null,
+            'image_url' => null,
+            'synthetic' => true,
+        ];
+    }
+}
+$partSlidesQuery->close();
+ksort($parts);
 
 $pageCount = 1;
 
@@ -87,9 +152,10 @@ function addFooter($slide, $titrePartie, $numeroPage, $police, $taille) {
     $runRight->getFont()->setName($police)->setSize($taille);
 }
 
-while ($partData = $partsResult->fetch_assoc()) {
+foreach ($parts as $partData) {
     $currentPart = intval($partData['partie']);
-    
+
+    if (empty($partData['synthetic'])) {
     // Page de garde de la partie
     $slideGarde = $objPHPPresentation->createSlide();
     // Application d'un fond bleu clair uni (Solid Fill) sur la page de garde
@@ -124,6 +190,7 @@ while ($partData = $partsResult->fetch_assoc()) {
 
 
     addFooter($slideGarde, $partData['titre'], $pageCount++, $policeName, $pdpageTaille);
+    }
 
     // Récupération des slides associées
     $slidesQuery = $conn->prepare("
@@ -186,6 +253,28 @@ $textRunSlideTitre->getFont()
     ->setSize(24)
     ->setBold(true)
     ->setColor($couleurTitreAccueil); 
+
+if ($hasAnalysisColumn && !empty($slideData['id_analyse'])) {
+            $analysisHtml = trim((string)($slideData['contenu_html'] ?? ''));
+            $analysisHtml = $analysisHtml !== '' ? analyseSanitizeHtml($analysisHtml) : '<p>Analyse sans contenu.</p>';
+            $analysisText = trim(analyseHtmlToText($analysisHtml));
+            if (trim((string)($slideData['commentaire'] ?? '')) !== '') {
+                $analysisText .= "\nCommentaires : " . (string)$slideData['commentaire'];
+            }
+            $txAnalyse = $currentSlide->createRichTextShape()
+                ->setHeight(350)
+                ->setWidth(890)
+                ->setOffsetX(30)
+                ->setOffsetY(100);
+            $txAnalyse->getActiveParagraph()->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+            $analysisLines = $analysisText !== '' ? explode("\n", $analysisText) : ['Analyse sans contenu.'];
+            foreach ($analysisLines as $index => $line) {
+                $paragraph = $index === 0 ? $txAnalyse->getActiveParagraph() : $txAnalyse->createParagraph();
+                $paragraph->createTextRun($line)->getFont()->setName($policeName)->setSize($commentaireTaille);
+            }
+            addFooter($currentSlide, $partData['titre'], $pageCount++, $policeName, $pdpageTaille);
+            continue;
+        }
 
 //image du graphique
         if (!empty($slideData['lien_imagegraph']) && file_exists($slideData['lien_imagegraph'])) {
@@ -258,7 +347,6 @@ $textRunComm->getFont()
     $slidesQuery->close();
 }
 
-$partsQuery->close();
 $conn->close();
 
 // ==========================================

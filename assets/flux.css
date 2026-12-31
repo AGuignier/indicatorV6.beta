@@ -1,0 +1,575 @@
+.flux-page [hidden] {
+    display: none !important;
+}
+
+.flux-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.flux-header h1 {
+    color: var(--dark);
+    font-weight: 500;
+}
+
+.flux-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 9px 14px;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    background: var(--primary);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.86rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.flux-button:hover {
+    background: var(--secondary);
+}
+
+.flux-button.secondary {
+    background: #ffffff;
+    color: var(--primary);
+}
+
+.flux-button.secondary:hover {
+    background: #eef1ff;
+}
+
+.flux-button.danger {
+    border-color: #c0392b;
+    background: #ffffff;
+    color: #c0392b;
+}
+
+.flux-button.danger:hover {
+    background: #fdedec;
+}
+
+.flux-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.flux-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.flux-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(33, 37, 41, 0.1);
+}
+
+.flux-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.flux-card-header h2 {
+    overflow-wrap: anywhere;
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 1.05rem;
+}
+
+.flux-card-header p {
+    margin: 0;
+    color: var(--gray);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.flux-card-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 10px;
+    background: #eef1ff;
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.flux-card-body {
+    flex: 1;
+    padding: 16px 18px;
+    color: var(--gray);
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.flux-card-body p {
+    margin: 0 0 5px;
+}
+
+.flux-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #f1f3f5;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.flux-status.success {
+    background: #e8f6ef;
+    color: #18794e;
+}
+
+.flux-status.error {
+    background: #fdedec;
+    color: #c0392b;
+}
+
+.flux-card-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 14px;
+    background: #f8f9fa;
+}
+
+.flux-card-actions.with-collection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.flux-card-actions form {
+    display: flex;
+}
+
+.flux-card-actions .flux-button {
+    width: 100%;
+    padding: 8px;
+    font-size: 0.78rem;
+}
+
+.flux-empty,
+.flux-alert {
+    padding: 18px;
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--gray);
+    box-shadow: 0 2px 10px rgba(33, 37, 41, 0.07);
+}
+
+.flux-alert {
+    margin-bottom: 18px;
+    border-left: 4px solid var(--primary);
+    color: var(--dark);
+}
+
+.flux-alert.error {
+    border-left-color: #c0392b;
+    background: #fdedec;
+    color: #8e2418;
+}
+
+.flux-alert.success {
+    border-left-color: #18794e;
+    background: #e8f6ef;
+    color: #12613e;
+}
+
+.flux-form {
+    max-width: 920px;
+}
+
+.flux-form-section {
+    margin-bottom: 18px;
+    padding: 22px;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(33, 37, 41, 0.08);
+}
+
+.flux-form-section h2 {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 1.05rem;
+}
+
+.flux-form-section > p {
+    margin: 0 0 18px;
+    color: var(--gray);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.flux-type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.flux-type-option {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.flux-type-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.flux-type-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    color: var(--dark);
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.flux-type-content i {
+    color: var(--primary);
+    font-size: 1.35rem;
+}
+
+.flux-type-content strong {
+    font-size: 0.9rem;
+}
+
+.flux-type-content small {
+    color: var(--gray);
+    line-height: 1.4;
+}
+
+.flux-type-option input:checked + .flux-type-content {
+    border-color: var(--primary);
+    background: #eef1ff;
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
+.flux-type-option input:focus-visible + .flux-type-content {
+    outline: 3px solid rgba(67, 97, 238, 0.28);
+    outline-offset: 2px;
+}
+
+.flux-field {
+    margin-bottom: 15px;
+}
+
+.flux-field:last-child {
+    margin-bottom: 0;
+}
+
+.flux-field label,
+.flux-field-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--dark);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.flux-field input,
+.flux-field select,
+.flux-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--dark);
+    font: inherit;
+    font-size: 0.86rem;
+}
+
+.flux-field textarea {
+    min-height: 150px;
+    resize: vertical;
+    font-family: monospace;
+    line-height: 1.5;
+}
+
+.flux-field input:focus,
+.flux-field select:focus,
+.flux-field textarea:focus {
+    border-color: var(--primary);
+    outline: 3px solid rgba(67, 97, 238, 0.13);
+}
+
+.flux-field small {
+    display: block;
+    margin-top: 6px;
+    color: var(--gray);
+    font-size: 0.75rem;
+    line-height: 1.45;
+}
+
+.flux-field small.flux-password-saved {
+    color: #18794e;
+    font-weight: 700;
+}
+
+.flux-field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.flux-field-row.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.flux-file-input {
+    padding: 12px !important;
+    border-style: dashed !important;
+    background: #f8faff !important;
+    cursor: pointer;
+}
+
+.flux-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.flux-modal-open {
+    overflow: hidden;
+}
+
+.flux-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(33, 37, 41, 0.48);
+}
+
+.flux-panel {
+    width: min(100%, 560px);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 22px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 18px 50px rgba(33, 37, 41, 0.25);
+}
+
+.flux-panel.wide {
+    width: min(100%, 1100px);
+}
+
+.flux-panel:focus {
+    outline: none;
+}
+
+.flux-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.flux-panel-header h2 {
+    margin: 0;
+    color: var(--dark);
+    font-size: 1.2rem;
+}
+
+.flux-panel-header p {
+    margin: 0 0 5px;
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.flux-close {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 50%;
+    background: var(--light);
+    color: var(--gray);
+    font-size: 1.35rem;
+    cursor: pointer;
+}
+
+.flux-version-list {
+    display: grid;
+    gap: 9px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.flux-version-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.flux-version-row strong,
+.flux-version-row span,
+.flux-version-row time {
+    display: block;
+}
+
+.flux-version-row strong {
+    color: var(--dark);
+    font-size: 0.88rem;
+}
+
+.flux-version-row span,
+.flux-version-row time {
+    margin-top: 4px;
+    color: var(--gray);
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
+}
+
+.flux-version-row .flux-button {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 6px 9px;
+    font-size: 0.74rem;
+}
+
+.flux-add-version {
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.flux-add-version h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+}
+
+.flux-add-version .flux-field {
+    margin-bottom: 10px;
+}
+
+.flux-table-wrapper {
+    overflow: auto;
+    max-height: 60vh;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.flux-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+
+.flux-data-table th,
+.flux-data-table td {
+    max-width: 320px;
+    overflow: hidden;
+    padding: 9px 11px;
+    border-bottom: 1px solid #e2e8f0;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+
+.flux-data-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #eef1ff;
+    color: var(--dark);
+}
+
+.flux-data-table tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.flux-table-note {
+    margin: 10px 0 0;
+    color: var(--gray);
+    font-size: 0.78rem;
+}
+
+.flux-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    z-index: 2000;
+    transform: translateX(-50%);
+    max-width: calc(100% - 32px);
+    padding: 11px 16px;
+    border-radius: 6px;
+    background: var(--dark);
+    color: #ffffff;
+    box-shadow: 0 5px 18px rgba(33, 37, 41, 0.22);
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+@media (max-width: 800px) {
+    .flux-type-grid,
+    .flux-field-row,
+    .flux-field-row.three {
+        grid-template-columns: 1fr;
+    }
+
+    .flux-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 560px) {
+    .flux-card-actions,
+    .flux-card-actions.with-collection {
+        grid-template-columns: 1fr;
+    }
+
+    .flux-version-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .flux-modal {
+        padding: 10px;
+    }
+
+    .flux-panel {
+        max-height: calc(100vh - 20px);
+        padding: 16px;
+    }
+}

@@ -1,5 +1,5 @@
 <?php
-require 'vendor/autoload.php';
+require_once __DIR__ . '/autoload.php';
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 // Configuration de la base de données

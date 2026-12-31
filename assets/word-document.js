@@ -167,6 +167,53 @@ const ReportGraph = Node.create({
     }
 });
 
+const ReportAnalysisMarker = Node.create({
+    name: 'reportAnalysisMarker',
+    group: 'block',
+    atom: true,
+    draggable: true,
+    selectable: true,
+
+    addAttributes() {
+        return {
+            analysisId: { default: '' },
+            marker: { default: 'debut' }
+        };
+    },
+
+    parseHTML() {
+        return [
+            {
+                tag: 'div[data-report-analysis-marker]',
+                getAttrs: element => ({
+                    analysisId: element.getAttribute('data-analyse-id') || '',
+                    marker: element.getAttribute('data-report-analysis-marker') === 'fin' ? 'fin' : 'debut'
+                })
+            }
+        ];
+    },
+
+    renderHTML({ node }) {
+        const { analysisId, marker } = node.attrs;
+        const normalizedMarker = marker === 'fin' ? 'fin' : 'debut';
+        const label = normalizedMarker === 'fin' ? 'Fin' : 'Début';
+
+        return [
+            'div',
+            {
+                class: 'report-analysis-marker',
+                'data-report-analysis-marker': normalizedMarker,
+                'data-analyse-id': analysisId
+            },
+            ['span', { 'data-editor-only': 'true' }, `${label} analyse #${analysisId}`]
+        ];
+    },
+
+    renderText({ node }) {
+        return `${node.attrs.marker === 'fin' ? 'Fin' : 'Début'} analyse #${node.attrs.analysisId}`;
+    }
+});
+
 const WordPageBreak = Node.create({
     name: 'wordPageBreak',
     group: 'block',
@@ -200,6 +247,7 @@ export const wordExtensions = [
     DocxArticle,
     DocxRun,
     ReportGraph,
+    ReportAnalysisMarker,
     WordPageBreak,
     Underline,
     Subscript,

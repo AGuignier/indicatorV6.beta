@@ -17,7 +17,7 @@ try {
     $nomPresentation = $_POST['nom'] ?? 'Sans titre';
     $slides = $_POST['slides'] ?? [];
     $covers = $_POST['covers'] ?? [];
-    $idUtilisateur = $_SESSION['id_utilisateur'] ?? null;
+    $idUtilisateur = $_SESSION['user_id'] ?? $_SESSION['id_utilisateur'] ?? null;
     
     // Si id_presentation est fourni, on passe en mode MODIFICATION
     $presentationId = isset($_POST['id_presentation']) ? (int)$_POST['id_presentation'] : null;
@@ -33,7 +33,11 @@ try {
         $stmt->close();
 
         // 2. Nettoyer l'ancienne structure (Suppression propre des slides et covers reliés)
-        $stmt = $conn->prepare("DELETE FROM slides WHERE idpresentation = ?");
+        $hasAnalysisColumn = $conn->query("SHOW COLUMNS FROM slides LIKE 'id_analyse'")->num_rows > 0;
+        $deleteSlidesSql = $hasAnalysisColumn
+            ? "DELETE FROM slides WHERE idpresentation = ? AND id_analyse IS NULL"
+            : "DELETE FROM slides WHERE idpresentation = ?";
+        $stmt = $conn->prepare($deleteSlidesSql);
         $stmt->bind_param("i", $presentationId);
         $stmt->execute();
         $stmt->close();

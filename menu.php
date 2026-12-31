@@ -29,11 +29,12 @@ $user = [
     <!-- AJOUT DU TABLEAU DE BORD AU DÉBUT -->
     <li onclick="window.location.href='index.php'"><i class="fas fa-th-large"></i><span>Tableau de bord</span></li>
     <li onclick="window.location.href='mesgraphes.php'"><i class="fas fa-chart-line"></i><span>Mes graphes</span></li>
+    <li onclick="window.location.href='mesanalyse.php'"><i class="fas fa-magnifying-glass-chart"></i><span>Mes analyses</span></li>
     <!-- ICÔNE REMPLACÉE PAR DES SLIDES (POWERPOINT) -->
     <li onclick="window.location.href='presentations.php'"><i class="fas fa-file-powerpoint"></i><span>Mes présentations</span></li>
     <li onclick="window.location.href='Rapports.php'"><i class="fas fa-file-word"></i><span>Mes rapports</span></li>
     <li onclick="window.location.href='mesthemes.php'"><i class="fas fa-palette"></i><span>Mes thèmes</span></li>
-    <li><i class="fas fa-paper-plane"></i><span>Mes flux</span></li>
+    <li onclick="window.location.href='mesflux.php'"><i class="fas fa-paper-plane"></i><span>Flux</span></li>
     <li><i class="fas fa-cog"></i><span>Paramètres</span></li>
     <li><i class="fas fa-user"></i><span>Profil</span></li>
 </ul>
