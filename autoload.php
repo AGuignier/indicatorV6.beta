@@ -1,7 +1,7 @@
 <?php
 spl_autoload_register(function ($class) {
     $prefix = 'PhpOffice\\PhpSpreadsheet\\';
-    $base_dir = __DIR__ . '/src/';
+    $base_dir = __DIR__ . '/src/PhpSpreadsheet/';
     $len = strlen($prefix);
     if (strncmp($prefix, $class, $len) !== 0) {
         return;

@@ -116,8 +116,8 @@ try {
             <form class="flux-add-version" id="addVersionForm" hidden>
                 <h3>Ajouter une version manuelle</h3>
                 <div class="flux-field">
-                    <label for="versionFile">Fichier CSV, TSV, TXT ou JSON · 5 Mo maximum</label>
-                    <input class="flux-file-input" id="versionFile" type="file" name="fichier" accept=".csv,.tsv,.tab,.txt,.json" required>
+                    <label for="versionFile">Fichier CSV, TSV, TXT, JSON, XLS ou XLSX · 5 Mo maximum</label>
+                    <input class="flux-file-input" id="versionFile" type="file" name="fichier" accept=".csv,.tsv,.tab,.txt,.json,.xls,.xlsx" required>
                 </div>
                 <button class="flux-button" type="submit"><i class="fas fa-plus"></i> Ajouter</button>
             </form>

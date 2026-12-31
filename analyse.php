@@ -33,6 +33,7 @@ $isEdit = $existing !== null;
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="assets/analyses.css">
+    <script src="assets/data-import.js" defer></script>
     <script src="assets/analyse-form.js" defer></script>
 </head>
 <body class="analyses-page">
@@ -62,11 +63,11 @@ $isEdit = $existing !== null;
                     <input type="text" id="nom" name="nom" maxlength="255" required value="<?= analyseEscape((string) ($values['nom'] ?? '')) ?>" placeholder="Ex. Principaux motifs de non-conformité">
                 </label>
                 <label class="analysis-field" for="data">Jeu de données
-                    <textarea id="data" name="donnees" data-role="data" required placeholder="Collez ici vos données CSV, TSV ou délimitées par des virgules"><?= analyseEscape((string) ($values['donnees'] ?? '')) ?></textarea>
+                    <textarea id="data" name="donnees" data-role="data" required placeholder="Collez vos données ou chargez un fichier CSV, TSV, JSON, XLS ou XLSX"><?= analyseEscape((string) ($values['donnees'] ?? '')) ?></textarea>
                 </label>
                 <div class="analysis-file-row">
                     <label for="data_file">Charger fichier</label>
-                    <input type="file" id="data_file" accept=".txt,.csv,.tsv,.tab,.json,.md">
+                    <input type="file" id="data_file" accept=".txt,.csv,.tsv,.tab,.json,.md,.xls,.xlsx">
                     <span>ou récupérer un flux</span>
                     <select id="flux_source" aria-label="Récupérer un flux">
                         <option value="">Choisir un flux…</option>

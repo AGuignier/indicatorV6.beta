@@ -149,8 +149,8 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                 <h2>Fichier manuel</h2>
                 <div class="flux-field">
                     <label for="fichier_initial"><?= $isEdit ? 'Ajouter une nouvelle version (facultatif)' : 'Ajouter le premier fichier (facultatif)' ?></label>
-                    <input class="flux-file-input" id="fichier_initial" type="file" name="fichier_initial" accept=".csv,.tsv,.tab,.txt,.json">
-                    <small>5 Mo et 10 000 lignes maximum. Sans fichier, le flux sera créé sans version.</small>
+                    <input class="flux-file-input" id="fichier_initial" type="file" name="fichier_initial" accept=".csv,.tsv,.tab,.txt,.json,.xls,.xlsx">
+                    <small>CSV, TSV, TXT, JSON, XLS ou XLSX · 5 Mo et 10 000 lignes maximum. Sans fichier, le flux sera créé sans version.</small>
                 </div>
             </section>
 
@@ -179,7 +179,7 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                 </div>
                 <div class="flux-field">
                     <label for="sftp_fichier">Chemin du fichier sur le serveur</label>
-                    <input id="sftp_fichier" type="text" name="sftp_fichier" value="<?= $value('sftp_fichier') ?>" placeholder="/donnees/ventes.csv" maxlength="1000" required>
+                    <input id="sftp_fichier" type="text" name="sftp_fichier" value="<?= $value('sftp_fichier') ?>" placeholder="/donnees/ventes.xlsx" maxlength="1000" required>
                 </div>
             </section>
 

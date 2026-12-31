@@ -9,23 +9,30 @@
     const fluxSource = document.getElementById('flux_source');
     const fluxStatus = document.getElementById('flux_status');
     const submitButton = document.getElementById('analysisSubmit');
+    let importInProgress = false;
 
-    fileInput.addEventListener('change', function () {
+    fileInput.addEventListener('change', async function () {
         const file = this.files && this.files[0];
         if (!file) {
             return;
         }
-        const reader = new FileReader();
-        reader.onload = function (event) {
-            dataField.value = String(event.target.result || '');
-            fluxStatus.textContent = file.name + ' chargé dans les données.';
+        importInProgress = true;
+        submitButton.disabled = true;
+        fluxStatus.textContent = 'Import du fichier…';
+        try {
+            if (!window.DataImport) {
+                throw new Error('Le module d’import n’a pas pu être chargé.');
+            }
+            const result = await window.DataImport.importFile(file);
+            dataField.value = result.data;
+            fluxStatus.textContent = result.nom_fichier + ' · ' + result.nombre_lignes + ' ligne' + (result.nombre_lignes > 1 ? 's' : '') + ' chargée' + (result.nombre_lignes > 1 ? 's' : '') + ' dans les données.';
+        } catch (error) {
+            fluxStatus.textContent = error.message;
+        } finally {
             fileInput.value = '';
-        };
-        reader.onerror = function () {
-            fluxStatus.textContent = 'Impossible de lire ce fichier.';
-            fileInput.value = '';
-        };
-        reader.readAsText(file, 'UTF-8');
+            importInProgress = false;
+            submitButton.disabled = false;
+        }
     });
 
     async function fetchJson(url) {
@@ -81,7 +88,11 @@
         }
     });
 
-    form.addEventListener('submit', function () {
+    form.addEventListener('submit', function (event) {
+        if (importInProgress) {
+            event.preventDefault();
+            return;
+        }
         if (!form.reportValidity()) {
             return;
         }

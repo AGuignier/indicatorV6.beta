@@ -208,6 +208,67 @@ function fluxParseDelimited(string $content, string $extension): array
     return ['colonnes' => $columns, 'lignes' => $rows];
 }
 
+function fluxParseExcel(string $content, string $extension): array
+{
+    $temporary = tempnam(sys_get_temp_dir(), 'indicator_excel_');
+    if ($temporary === false) {
+        throw new RuntimeException('Impossible de créer le fichier temporaire Excel.');
+    }
+    $spreadsheet = null;
+
+    try {
+        if (file_put_contents($temporary, $content) === false) {
+            throw new RuntimeException('Impossible d’écrire le fichier temporaire Excel.');
+        }
+        $composerAutoload = __DIR__ . '/vendor/autoload.php';
+        ob_start();
+        try {
+            if (is_file($composerAutoload)) {
+                require_once $composerAutoload;
+            } elseif (is_file(__DIR__ . '/autoload.php')) {
+                require_once __DIR__ . '/autoload.php';
+            } else {
+                throw new RuntimeException('Les dépendances Excel sont absentes.');
+            }
+        } finally {
+            ob_end_clean();
+        }
+
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader($extension === 'xls' ? 'Xls' : 'Xlsx');
+        $reader->setReadDataOnly(true);
+        $spreadsheet = $reader->load($temporary);
+        $rows = $spreadsheet->getActiveSheet()->toArray(null, true, true, false);
+    } catch (Throwable $error) {
+        if ($error instanceof \PhpOffice\PhpSpreadsheet\Reader\Exception || $error instanceof \PhpOffice\PhpSpreadsheet\Exception) {
+            throw new InvalidArgumentException('Le classeur Excel est invalide ou illisible.', 0, $error);
+        }
+        throw new RuntimeException('Impossible de lire le classeur Excel. Vérifiez le fichier et les dépendances Composer.', 0, $error);
+    } finally {
+        if ($spreadsheet !== null) {
+            $spreadsheet->disconnectWorksheets();
+        }
+        if (is_file($temporary)) {
+            unlink($temporary);
+        }
+    }
+
+    $rows = array_values(array_filter($rows, static function (array $row): bool {
+        foreach ($row as $value) {
+            if ($value !== null && (!is_string($value) || trim($value) !== '')) {
+                return true;
+            }
+        }
+
+        return false;
+    }));
+    if ($rows === []) {
+        throw new InvalidArgumentException('Le classeur Excel est vide.');
+    }
+    $headers = array_shift($rows);
+
+    return fluxNormalizeTable($headers, $rows);
+}
+
 function fluxParseContent(string $content, string $filename): array
 {
     if ($content === '') {
@@ -216,37 +277,44 @@ function fluxParseContent(string $content, string $filename): array
     if (strlen($content) > FLUX_MAX_FILE_SIZE) {
         throw new InvalidArgumentException('Le fichier ne peut pas dépasser 5 Mo.');
     }
-    if (preg_match('//u', $content) !== 1) {
-        throw new InvalidArgumentException('Le fichier doit être encodé en UTF-8.');
-    }
 
-    $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
     $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-    if ($extension === 'json') {
-        $decoded = json_decode($content, true);
-        if (!is_array($decoded)) {
-            throw new InvalidArgumentException('Le fichier JSON est invalide.');
-        }
-        if (isset($decoded['colonnes'], $decoded['lignes']) && is_array($decoded['colonnes']) && is_array($decoded['lignes'])) {
-            $parsed = fluxNormalizeTable($decoded['colonnes'], $decoded['lignes']);
-        } else {
-            $rows = $decoded;
-            foreach (['donnees', 'data', 'rows'] as $key) {
-                if (isset($decoded[$key]) && is_array($decoded[$key])) {
-                    $rows = $decoded[$key];
-                    break;
-                }
-            }
-            $parsed = fluxIsList($rows) ? fluxNormalizeObjects($rows) : fluxNormalizeObjects([$rows]);
-        }
-    } elseif (in_array($extension, ['csv', 'tsv', 'tab', 'txt'], true)) {
-        $parsed = fluxParseDelimited($content, $extension);
+    $normalizedContent = $content;
+    if (in_array($extension, ['xls', 'xlsx'], true)) {
+        $parsed = fluxParseExcel($content, $extension);
+        $normalizedContent = fluxRowsToTsv($parsed['colonnes'], $parsed['lignes']);
     } else {
-        throw new InvalidArgumentException('Formats acceptés : CSV, TSV, TXT et JSON.');
+        if (preg_match('//u', $content) !== 1) {
+            throw new InvalidArgumentException('Le fichier doit être encodé en UTF-8.');
+        }
+        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+        $normalizedContent = $content;
+        if ($extension === 'json') {
+            $decoded = json_decode($content, true);
+            if (!is_array($decoded)) {
+                throw new InvalidArgumentException('Le fichier JSON est invalide.');
+            }
+            if (isset($decoded['colonnes'], $decoded['lignes']) && is_array($decoded['colonnes']) && is_array($decoded['lignes'])) {
+                $parsed = fluxNormalizeTable($decoded['colonnes'], $decoded['lignes']);
+            } else {
+                $rows = $decoded;
+                foreach (['donnees', 'data', 'rows'] as $key) {
+                    if (isset($decoded[$key]) && is_array($decoded[$key])) {
+                        $rows = $decoded[$key];
+                        break;
+                    }
+                }
+                $parsed = fluxIsList($rows) ? fluxNormalizeObjects($rows) : fluxNormalizeObjects([$rows]);
+            }
+        } elseif (in_array($extension, ['csv', 'tsv', 'tab', 'txt', 'md'], true)) {
+            $parsed = fluxParseDelimited($content, $extension);
+        } else {
+            throw new InvalidArgumentException('Formats acceptés : CSV, TSV, TXT, MD, JSON, XLS et XLSX.');
+        }
     }
 
     $parsed['format'] = $extension;
-    $parsed['contenu'] = $content;
+    $parsed['contenu'] = $normalizedContent;
 
     return $parsed;
 }

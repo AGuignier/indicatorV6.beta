@@ -73,15 +73,19 @@ node --input-type=module --check < assets/word-styles.js
 
 Le module **Flux** crée des sources de données réutilisables pour les graphiques. `mesflux.php` présente une carte par flux avec modification, suppression et versions. `flux.php` gère la création et la modification des trois types :
 
-- fichier manuel CSV, TSV, TXT ou JSON, encodé en UTF-8 ;
+- fichier manuel CSV, TSV, TXT, JSON, XLS ou XLSX ; les fichiers texte sont encodés en UTF-8 ;
 - fichier distant collecté en SFTP ;
 - résultat d’une requête SQL `SELECT` exécutée par JDBC.
 
 Chaque occurrence est enregistrée dans `flux_versions` avec le contenu source, les colonnes normalisées, les lignes JSON, le nombre de lignes et la date de collecte. À la création d’un flux SQL, la requête JDBC est exécutée immédiatement pour créer la version 1 ; en cas d’échec, le flux est conservé avec son erreur de collecte. Les flux manuels peuvent recevoir une version depuis le formulaire ou depuis la popup **Versions**. La popup de données affiche jusqu’à 500 lignes. Les imports sont limités à 5 Mo et 10 000 lignes. Dans `creer.html`, le sélecteur **Récupérer un flux** charge la dernière version du flux choisi dans le champ **Données**, convertie en TSV pour `traitement.php`.
 
+Les classeurs XLS et XLSX sont lus avec PhpSpreadsheet, sur leur feuille active. Leur contenu est normalisé en TSV avant enregistrement : le binaire Excel n’est pas stocké dans la colonne texte `contenu`. Les formulaires `creer.html` et `analyse.php` utilisent `import_data.php` et `assets/data-import.js` pour effectuer la même conversion côté serveur, avec authentification et jeton CSRF. Les collectes SFTP acceptent également ces deux formats.
+
 ### Installation MySQL
 
 Pour une nouvelle installation, importer `sql/create_flux.sql` dans la base `indicator`. La migration crée les tables `flux` et `flux_versions` ; la suppression d’un flux supprime ses versions par cascade. Sur une installation existante qui ne contient pas encore la colonne `jdbc_driver`, importer une fois `sql/add_flux_jdbc_driver.sql`.
+
+Pour lire les fichiers XLS et XLSX, exécuter `composer install` et activer les extensions requises par PhpSpreadsheet, notamment `zip`, `xml`, `gd`, `mbstring` et `iconv`. Les dépendances sont déjà déclarées dans `composer.lock` ; ne pas committer le dossier `vendor/`.
 
 ### Configuration des secrets et du fuseau horaire
 
@@ -129,18 +133,22 @@ Le test `flux_repository_test.php` est refusé sauf si `FLUX_TEST_DATABASE=1` et
 
 ```bash
 php test/flux_test.php
+php test/excel_test.php
 FLUX_TEST_DATABASE=1 DB_NAME=indicator_flux_test php test/flux_repository_test.php
 php -l flux.php
 php -l mesflux.php
 php -l flux_collector.php
+php -l import_data.php
 node --check assets/flux-form.js
 node --check assets/mesflux.js
+node --check assets/data-import.js
+node --check assets/analyse-form.js
 javac -d /tmp/flux-java-check lib/FluxJdbcCollector.java
 ```
 
 ## Module Mes analyses
 
-L’entrée **Mes analyses**, placée sous **Mes graphes**, ouvre `mesanalyse.php`. Chaque carte permet de voir, modifier ou supprimer une analyse. Le formulaire `analyse.php` reprend le chargement d’un fichier ou d’un flux et demande une **analyse rédigée**, pas un graphique. Mistral génère d’abord une requête SQLite en lecture seule, puis un fragment HTML en français avec titres, paragraphes, listes et tableaux. Le HTML est assaini côté serveur avant enregistrement et avant chaque affichage.
+L’entrée **Mes analyses**, placée sous **Mes graphes**, ouvre `mesanalyse.php`. Chaque carte permet de voir, modifier ou supprimer une analyse. Le formulaire `analyse.php` reprend le chargement d’un fichier CSV, TSV, JSON, XLS ou XLSX, ou d’un flux, et demande une **analyse rédigée**, pas un graphique. Mistral génère d’abord une requête SQLite en lecture seule, puis un fragment HTML en français avec titres, paragraphes, listes et tableaux. Le HTML est assaini côté serveur avant enregistrement et avant chaque affichage.
 
 ### Installation MySQL et PHP
 
@@ -149,7 +157,7 @@ Sur une base existante, importer dans l’ordre :
 1. `sql/create_analyses.sql` pour créer la table `analyses` ;
 2. `sql/add_presentation_analyses.sql` une seule fois pour ajouter `id_analyse` et `contenu_html` aux slides et rétablir le prochain identifiant automatique de `slides`.
 
-Pour une installation vierge, `base_indicator.sql` contient déjà ces deux évolutions : ne pas rejouer la seconde migration sur cette base. Activer les extensions PHP `pdo_mysql`, `pdo_sqlite`, `dom`, `curl` et `mbstring`. Configurer `DB_HOST`, `DB_NAME`, `DB_USER` et `DB_PASS`, ainsi que les paramètres Mistral existants dans `init.php`, sans committer de clé API. Exécuter `composer install` pour les exports PowerPoint.
+Pour une installation vierge, `base_indicator.sql` contient déjà ces deux évolutions : ne pas rejouer la seconde migration sur cette base. Activer les extensions PHP `pdo_mysql`, `pdo_sqlite`, `dom`, `curl` et `mbstring`. Configurer `DB_HOST`, `DB_NAME`, `DB_USER` et `DB_PASS`, ainsi que les paramètres Mistral existants dans `init.php`, sans committer de clé API. Exécuter `composer install` pour les exports PowerPoint et les imports Excel.
 
 ### Insertion dans les rapports et présentations
 
