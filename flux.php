@@ -19,7 +19,7 @@ if ($id > 0) {
 
 $values = $existing ?: [
     'nom' => '',
-    'type' => 'manuel',
+    'type' => '',
     'sftp_port' => 22,
     'frequence' => 'jour',
     'heure_collecte' => '02:00',
@@ -55,7 +55,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $isEdit = $existing !== null;
-$selectedType = (string) ($values['type'] ?? 'manuel');
+$selectedType = (string) ($values['type'] ?? '');
 $value = static fn(string $field): string => fluxEscape((string) ($values[$field] ?? ''));
 $selected = static fn(string $field, string $expected): string => (string) ($values[$field] ?? '') === $expected ? ' selected' : '';
 $checked = static fn(string $expected): string => $selectedType === $expected ? ' checked' : '';
@@ -93,8 +93,6 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
             <input type="hidden" name="type_change_confirme" id="type_change_confirme" value="0">
 
             <section class="flux-form-section">
-                <h2>Informations générales</h2>
-                <p>Donnez un nom à cette source de données puis choisissez son mode d’alimentation.</p>
                 <div class="flux-field">
                     <label for="nom">Nom du flux</label>
                     <input id="nom" type="text" name="nom" value="<?= $value('nom') ?>" maxlength="255" required>
@@ -128,9 +126,8 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                 </div>
             </section>
 
-            <section class="flux-form-section" data-flow-type="manuel">
+            <section class="flux-form-section" data-flow-type="manuel" <?= $selectedType === 'manuel' ? '' : 'hidden' ?>>
                 <h2>Fichier manuel</h2>
-                <p>Vous pourrez aussi ajouter des versions depuis la carte du flux. Formats acceptés : CSV, TSV, TXT et JSON, encodés en UTF-8.</p>
                 <div class="flux-field">
                     <label for="fichier_initial"><?= $isEdit ? 'Ajouter une nouvelle version (facultatif)' : 'Ajouter le premier fichier (facultatif)' ?></label>
                     <input class="flux-file-input" id="fichier_initial" type="file" name="fichier_initial" accept=".csv,.tsv,.tab,.txt,.json">
@@ -138,9 +135,8 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                 </div>
             </section>
 
-            <section class="flux-form-section" data-flow-type="sftp">
+            <section class="flux-form-section" data-flow-type="sftp" <?= $selectedType === 'sftp' ? '' : 'hidden' ?>>
                 <h2>Connexion SFTP</h2>
-                <p>Renseignez le serveur et le chemin absolu du fichier à collecter.</p>
                 <div class="flux-field-row three">
                     <div class="flux-field">
                         <label for="sftp_hote">Serveur</label>
@@ -168,9 +164,8 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                 </div>
             </section>
 
-            <section class="flux-form-section" data-flow-type="sql">
+            <section class="flux-form-section" data-flow-type="sql" <?= $selectedType === 'sql' ? '' : 'hidden' ?>>
                 <h2>Connexion JDBC et requête</h2>
-                <p>La requête est exécutée en lecture seule par le collecteur Java JDBC planifié.</p>
                 <div class="flux-field">
                     <label for="jdbc_url">URL JDBC</label>
                     <input id="jdbc_url" type="text" name="jdbc_url" value="<?= $value('jdbc_url') ?>" placeholder="jdbc:postgresql://localhost:5432/indicator" maxlength="1000" required>
@@ -195,9 +190,8 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                 </div>
             </section>
 
-            <section class="flux-form-section" id="scheduleFields">
+            <section class="flux-form-section" id="scheduleFields" <?= in_array($selectedType, ['sftp', 'sql'], true) ? '' : 'hidden' ?>>
                 <h2>Fréquence de collecte</h2>
-                <p>Fuseau horaire du serveur : <strong><?= fluxEscape(fluxTimezone()->getName()) ?></strong>. Les dates impossibles, comme le 31 février, sont ignorées.</p>
                 <div class="flux-field-row three">
                     <div class="flux-field">
                         <label for="frequence">Fréquence</label>
@@ -235,7 +229,7 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                 </div>
             </section>
 
-            <div class="flux-form-actions">
+            <div class="flux-form-actions" id="fluxFormActions" <?= $selectedType === '' ? 'hidden' : '' ?>>
                 <a class="flux-button secondary" href="mesflux.php">Annuler</a>
                 <button class="flux-button" type="submit"><?= $isEdit ? 'Enregistrer les modifications' : 'Créer le flux' ?></button>
             </div>
@@ -244,7 +238,7 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
     <script>
         window.fluxFormConfig = <?= json_encode([
             'edit' => $isEdit,
-            'initialType' => $isEdit ? $existing['type'] : 'manuel',
+            'initialType' => $isEdit ? $existing['type'] : '',
             'hasSftpPassword' => $isEdit && !empty($existing['sftp_mot_de_passe']),
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
     </script>

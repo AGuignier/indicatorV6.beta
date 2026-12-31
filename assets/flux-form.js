@@ -9,13 +9,14 @@
         const typeInputs = Array.from(form.querySelectorAll('input[name="type"]'));
         const typeSections = Array.from(form.querySelectorAll('[data-flow-type]'));
         const schedule = document.getElementById('scheduleFields');
+        const formActions = document.getElementById('fluxFormActions');
         const frequency = document.getElementById('frequence');
         const weekDay = document.getElementById('weekDayField');
         const monthDay = document.getElementById('monthDayField');
         const referenceMonth = document.getElementById('referenceMonthField');
         const confirmation = document.getElementById('type_change_confirme');
         const sftpPassword = document.getElementById('sftp_mot_de_passe');
-        const initialType = config.initialType || 'manuel';
+        const initialType = config.initialType ?? '';
         let previousType = initialType;
 
         function selectedType() {
@@ -31,7 +32,7 @@
         }
 
         function updateSchedule() {
-            const automatic = selectedType() !== 'manuel';
+            const automatic = ['sftp', 'sql'].includes(selectedType());
             const value = frequency.value;
             const monthly = ['mois', '2_mois', '3_mois', '4_mois', '6_mois', 'annee'].includes(value);
             schedule.hidden = !automatic;
@@ -45,6 +46,7 @@
 
         function updateType() {
             const type = selectedType();
+            formActions.hidden = type === '';
             typeSections.forEach(section => {
                 setContainerState(section, section.dataset.flowType === type, true);
             });
