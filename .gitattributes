@@ -3,3 +3,4 @@
 *.jar binary
 drivers/licenses/** -text whitespace=-trailing-space,-blank-at-eof
 base_indicator.sql -text whitespace=-trailing-space,-blank-at-eof
+src/licenses/** -text whitespace=-trailing-space,-blank-at-eof

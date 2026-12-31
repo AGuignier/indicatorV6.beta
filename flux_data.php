@@ -220,16 +220,13 @@ function fluxParseExcel(string $content, string $extension): array
         if (file_put_contents($temporary, $content) === false) {
             throw new RuntimeException('Impossible d’écrire le fichier temporaire Excel.');
         }
-        $composerAutoload = __DIR__ . '/vendor/autoload.php';
+        $localAutoload = __DIR__ . '/autoload.php';
+        if (!is_file($localAutoload)) {
+            throw new RuntimeException('L’autoloader PhpSpreadsheet est absent.');
+        }
         ob_start();
         try {
-            if (is_file($composerAutoload)) {
-                require_once $composerAutoload;
-            } elseif (is_file(__DIR__ . '/autoload.php')) {
-                require_once __DIR__ . '/autoload.php';
-            } else {
-                throw new RuntimeException('Les dépendances Excel sont absentes.');
-            }
+            require_once $localAutoload;
         } finally {
             ob_end_clean();
         }
@@ -242,7 +239,7 @@ function fluxParseExcel(string $content, string $extension): array
         if ($error instanceof \PhpOffice\PhpSpreadsheet\Reader\Exception || $error instanceof \PhpOffice\PhpSpreadsheet\Exception) {
             throw new InvalidArgumentException('Le classeur Excel est invalide ou illisible.', 0, $error);
         }
-        throw new RuntimeException('Impossible de lire le classeur Excel. Vérifiez le fichier et les dépendances Composer.', 0, $error);
+        throw new RuntimeException('Impossible de lire le classeur Excel. Vérifiez le fichier et les composants PhpSpreadsheet dans src/.', 0, $error);
     } finally {
         if ($spreadsheet !== null) {
             $spreadsheet->disconnectWorksheets();
