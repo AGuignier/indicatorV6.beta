@@ -68,3 +68,72 @@ node --input-type=module --check < assets/editor.js
 node --input-type=module --check < assets/word-document.js
 node --input-type=module --check < assets/word-styles.js
 ```
+
+## Module Flux
+
+Le module **Flux** crée des sources de données réutilisables pour les graphiques. `mesflux.php` présente une carte par flux avec modification, suppression et versions. `flux.php` gère la création et la modification des trois types :
+
+- fichier manuel CSV, TSV, TXT ou JSON, encodé en UTF-8 ;
+- fichier distant collecté en SFTP ;
+- résultat d’une requête SQL `SELECT` exécutée par JDBC.
+
+Chaque occurrence est enregistrée dans `flux_versions` avec le contenu source, les colonnes normalisées, les lignes JSON, le nombre de lignes et la date de collecte. Les flux manuels peuvent recevoir une version depuis le formulaire ou depuis la popup **Versions**. La popup de données affiche jusqu’à 500 lignes. Les imports sont limités à 5 Mo et 10 000 lignes.
+
+### Installation MySQL
+
+Importer `sql/create_flux.sql` dans la base `indicator`. La migration crée les tables `flux` et `flux_versions` ; la suppression d’un flux supprime ses versions par cascade.
+
+### Configuration des secrets et du fuseau horaire
+
+Les mots de passe SFTP et JDBC sont chiffrés avec AES-256-GCM avant écriture en base. Ils ne sont jamais renvoyés dans les pages ou les réponses JSON. Configurer une clé aléatoire de 32 octets encodée en base64 dans l’environnement Apache et CLI :
+
+```bash
+php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
+```
+
+Puis définir `FLUX_CREDENTIAL_KEY` avec le résultat. `APP_TIMEZONE` définit le fuseau des planifications et vaut `UTC` par défaut, par exemple `APP_TIMEZONE=Europe/Paris`. Conserver cette clé sauvegardée : sans elle, les identifiants existants ne peuvent plus être déchiffrés.
+
+### Collecte SFTP
+
+Installer et activer l’extension PHP `ssh2`. Le formulaire demande l’hôte, le port, l’utilisateur, le mot de passe et le chemin absolu du fichier distant. Le fichier distant doit respecter les mêmes formats et limites que les imports manuels.
+
+### Collecte JDBC
+
+Installer Java 11 ou supérieur et le driver JDBC de la base cible. Définir `FLUX_JDBC_CLASSPATH` avec le chemin du driver, par exemple :
+
+```bash
+FLUX_JDBC_CLASSPATH=/opt/indicator/drivers/postgresql.jar
+FLUX_JAVA_BIN=/usr/bin/java
+FLUX_JDBC_TIMEOUT=60
+```
+
+`lib/FluxJdbcCollector.java` est lancé par PHP en mode source Java. La connexion est en lecture seule, la requête est limitée à 10 000 lignes et seul un `SELECT` ou `WITH` sans instruction de modification est accepté. Le mot de passe est transmis au processus Java par son environnement, jamais dans les arguments de la commande.
+
+### Planification
+
+Les fréquences disponibles sont jour, semaine, mois, 2 mois, 3 mois, 4 mois, 6 mois et année. Les collectes hebdomadaires utilisent un jour de semaine ; les autres utilisent une heure et un jour du mois. Les fréquences intervalle et annuelle utilisent aussi un mois de référence. Les dates inexistantes sont ignorées, par exemple le 31 avril ou le 29 février une année non bissextile.
+
+Exécuter le planificateur toutes les minutes avec cron :
+
+```cron
+* * * * * /usr/bin/php /var/www/html/cron_collecte_flux.php >> /var/log/indicator-flux.log 2>&1
+```
+
+Adapter les chemins à l’installation et vérifier les permissions du fichier de log. `cron_collecte_flux.php` est réservé à la CLI et traite uniquement les flux arrivés à échéance. Il crée une version en cas de succès, conserve une erreur masquant les secrets en cas d’échec, puis calcule la prochaine échéance.
+
+### Sécurité et vérifications
+
+Chaque lecture et écriture est limitée à `$_SESSION['user_id']`. Les actions POST exigent un jeton CSRF et les requêtes JDBC sont en lecture seule. Les identifiants chiffrés et les contenus de versions ne sont pas exposés dans les listes.
+
+Le test `flux_repository_test.php` est refusé sauf si `FLUX_TEST_DATABASE=1` et si `DB_NAME` se termine par `_test`. Il faut au préalable importer la migration dans cette base jetable et configurer `DB_HOST`, `DB_USER` et `DB_PASS` ; le test supprime les données qu’il crée.
+
+```bash
+php test/flux_test.php
+FLUX_TEST_DATABASE=1 DB_NAME=indicator_flux_test php test/flux_repository_test.php
+php -l flux.php
+php -l mesflux.php
+php -l flux_collector.php
+node --check assets/flux-form.js
+node --check assets/mesflux.js
+javac -d /tmp/flux-java-check lib/FluxJdbcCollector.java
+```

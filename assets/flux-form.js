@@ -1,0 +1,98 @@
+(function () {
+    function initializeFluxForm() {
+        const form = document.getElementById('fluxForm');
+        if (!form) {
+            return;
+        }
+
+        const config = window.fluxFormConfig || {};
+        const typeInputs = Array.from(form.querySelectorAll('input[name="type"]'));
+        const typeSections = Array.from(form.querySelectorAll('[data-flow-type]'));
+        const schedule = document.getElementById('scheduleFields');
+        const frequency = document.getElementById('frequence');
+        const weekDay = document.getElementById('weekDayField');
+        const monthDay = document.getElementById('monthDayField');
+        const referenceMonth = document.getElementById('referenceMonthField');
+        const confirmation = document.getElementById('type_change_confirme');
+        const sftpPassword = document.getElementById('sftp_mot_de_passe');
+        const initialType = config.initialType || 'manuel';
+        let previousType = initialType;
+
+        function selectedType() {
+            const selected = typeInputs.find(input => input.checked);
+            return selected ? selected.value : initialType;
+        }
+
+        function setContainerState(container, visible, enabled) {
+            container.hidden = !visible;
+            container.querySelectorAll('input, select, textarea').forEach(field => {
+                field.disabled = !visible || !enabled;
+            });
+        }
+
+        function updateSchedule() {
+            const automatic = selectedType() !== 'manuel';
+            const value = frequency.value;
+            const monthly = ['mois', '2_mois', '3_mois', '4_mois', '6_mois', 'annee'].includes(value);
+            schedule.hidden = !automatic;
+            schedule.querySelectorAll('input, select').forEach(field => {
+                field.disabled = !automatic;
+            });
+            setContainerState(weekDay, automatic && value === 'semaine', automatic);
+            setContainerState(monthDay, automatic && monthly, automatic);
+            setContainerState(referenceMonth, automatic && monthly && value !== 'mois', automatic);
+        }
+
+        function updateType() {
+            const type = selectedType();
+            typeSections.forEach(section => {
+                setContainerState(section, section.dataset.flowType === type, true);
+            });
+            if (sftpPassword) {
+                sftpPassword.required = type === 'sftp' && !(initialType === 'sftp' && config.hasSftpPassword);
+            }
+            updateSchedule();
+        }
+
+        function confirmTypeChange(nextType) {
+            if (!config.edit || nextType === initialType) {
+                confirmation.value = '0';
+                return true;
+            }
+            const accepted = window.confirm(
+                'Vous allez changer le type de ce flux. Les versions existantes seront conservées, '
+                + 'mais les prochaines collectes utiliseront la nouvelle configuration. Continuer ?'
+            );
+            confirmation.value = accepted ? '1' : '0';
+            return accepted;
+        }
+
+        typeInputs.forEach(input => {
+            input.addEventListener('change', () => {
+                const nextType = selectedType();
+                if (nextType !== previousType && !confirmTypeChange(nextType)) {
+                    typeInputs.forEach(candidate => {
+                        candidate.checked = candidate.value === previousType;
+                    });
+                    updateType();
+                    return;
+                }
+                previousType = nextType;
+                updateType();
+            });
+        });
+
+        frequency.addEventListener('change', updateSchedule);
+        form.addEventListener('submit', event => {
+            if (config.edit && selectedType() !== initialType && confirmation.value !== '1') {
+                if (!confirmTypeChange(selectedType())) {
+                    event.preventDefault();
+                }
+            }
+        });
+
+        updateType();
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeFluxForm);
+})();
