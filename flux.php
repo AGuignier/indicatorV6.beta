@@ -21,6 +21,7 @@ if ($id > 0) {
 $values = $existing ?: [
     'nom' => '',
     'type' => '',
+    'jdbc_driver' => 'mysql',
     'sftp_port' => 22,
     'frequence' => 'jour',
     'heure_collecte' => '02:00',
@@ -184,6 +185,19 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
 
             <section class="flux-form-section" data-flow-type="sql" <?= $selectedType === 'sql' ? '' : 'hidden' ?>>
                 <h2>Connexion JDBC et requête</h2>
+                <div class="flux-field">
+                    <label for="jdbc_driver">Driver JDBC</label>
+                    <select id="jdbc_driver" name="jdbc_driver" required>
+                        <?php foreach (fluxJdbcDriverDefinitions() as $driverKey => $driver): ?>
+                            <option
+                                value="<?= fluxEscape($driverKey) ?>"
+                                data-prefix="<?= fluxEscape((string) $driver['prefix']) ?>"
+                                data-placeholder="<?= fluxEscape((string) $driver['placeholder']) ?>"
+                                <?= $selected('jdbc_driver', $driverKey) ?>
+                            ><?= fluxEscape((string) $driver['label']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
                 <div class="flux-field">
                     <label for="jdbc_url">URL JDBC</label>
                     <input id="jdbc_url" type="text" name="jdbc_url" value="<?= $value('jdbc_url') ?>" placeholder="jdbc:postgresql://localhost:5432/indicator" maxlength="1000" required>

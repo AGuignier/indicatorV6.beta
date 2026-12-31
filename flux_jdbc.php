@@ -4,17 +4,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/flux_data.php';
 require_once __DIR__ . '/flux_credentials.php';
 require_once __DIR__ . '/flux_schedule.php';
+require_once __DIR__ . '/flux_drivers.php';
 
 function fluxRunJdbcQuery(array $flux): array
 {
-    $classpath = getenv('FLUX_JDBC_CLASSPATH');
-    if (!is_string($classpath) || trim($classpath) === '') {
-        throw new RuntimeException('FLUX_JDBC_CLASSPATH doit indiquer le ou les drivers JDBC.');
-    }
+    $driver = fluxJdbcDriver($flux);
+    $classpath = fluxJdbcClasspath($flux);
     $javaBin = getenv('FLUX_JAVA_BIN') ?: 'java';
     $source = __DIR__ . '/lib/FluxJdbcCollector.java';
     $command = [$javaBin, '-cp', $classpath, $source];
     $environment = array_merge(getenv(), [
+        'FLUX_JDBC_DRIVER' => $driver['key'],
         'FLUX_JDBC_URL' => (string) $flux['jdbc_url'],
         'FLUX_JDBC_USER' => (string) $flux['jdbc_utilisateur'],
         'FLUX_JDBC_PASSWORD' => fluxDecryptSecret($flux['jdbc_mot_de_passe'] ?? null),

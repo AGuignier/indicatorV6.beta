@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS `flux` (
     `sftp_mot_de_passe` TEXT DEFAULT NULL,
     `sftp_fichier` VARCHAR(1000) DEFAULT NULL,
     `jdbc_url` VARCHAR(1000) DEFAULT NULL,
+    `jdbc_driver` VARCHAR(20) NOT NULL DEFAULT 'auto',
     `jdbc_utilisateur` VARCHAR(255) DEFAULT NULL,
     `jdbc_mot_de_passe` TEXT DEFAULT NULL,
     `requete_sql` TEXT DEFAULT NULL,

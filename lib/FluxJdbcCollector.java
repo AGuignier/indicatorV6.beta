@@ -66,6 +66,18 @@ public class FluxJdbcCollector {
         return jsonString(value.toString());
     }
 
+    private static Connection openConnection(String url, Properties properties) throws Exception {
+        if ("sqlite".equals(System.getenv("FLUX_JDBC_DRIVER"))) {
+            Class<?> configClass = Class.forName("org.sqlite.SQLiteConfig");
+            Object config = configClass.getConstructor().newInstance();
+            configClass.getMethod("setReadOnly", boolean.class).invoke(config, true);
+            return (Connection) configClass.getMethod("createConnection", String.class).invoke(config, url);
+        }
+        Connection connection = DriverManager.getConnection(url, properties);
+        connection.setReadOnly(true);
+        return connection;
+    }
+
     public static void main(String[] args) throws Exception {
         InputStream input = System.in;
         String query = new String(input.readAllBytes(), StandardCharsets.UTF_8);
@@ -76,8 +88,7 @@ public class FluxJdbcCollector {
         properties.setProperty("user", user == null ? "" : user);
         properties.setProperty("password", password == null ? "" : password);
 
-        try (Connection connection = DriverManager.getConnection(url, properties)) {
-            connection.setReadOnly(true);
+        try (Connection connection = openConnection(url, properties)) {
             try (Statement statement = connection.createStatement()) {
                 statement.setQueryTimeout(60);
                 statement.setMaxRows(MAX_ROWS + 1);

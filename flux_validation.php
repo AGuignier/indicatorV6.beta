@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/flux_credentials.php';
+require_once __DIR__ . '/flux_drivers.php';
 
 function fluxStringLength(string $value): int
 {
@@ -115,12 +116,13 @@ function fluxValidateFluxInput(array $input, ?array $existing): array
 
     $fields = [
         'sftp_hote', 'sftp_port', 'sftp_utilisateur', 'sftp_mot_de_passe', 'sftp_fichier',
-        'jdbc_url', 'jdbc_utilisateur', 'jdbc_mot_de_passe', 'requete_sql',
+        'jdbc_url', 'jdbc_driver', 'jdbc_utilisateur', 'jdbc_mot_de_passe', 'requete_sql',
         'frequence', 'heure_collecte', 'jour_semaine', 'jour_mois', 'mois_reference',
     ];
     $data = array_fill_keys($fields, null);
     $data['nom'] = $name;
     $data['type'] = $type;
+    $data['jdbc_driver'] = 'auto';
 
     if ($type === 'manuel') {
         return $data;
@@ -172,8 +174,12 @@ function fluxValidateFluxInput(array $input, ?array $existing): array
             $encryptedPassword = '';
         }
 
+        $selectedDriver = (string) ($input['jdbc_driver'] ?? ($existing['jdbc_driver'] ?? 'auto'));
         $data['jdbc_url'] = $jdbcUrl;
-        $data['jdbc_utilisateur'] = fluxRequiredText($input, 'jdbc_utilisateur', 'L’utilisateur JDBC', 255);
+        $data['jdbc_driver'] = fluxResolveJdbcDriverKey($selectedDriver, $jdbcUrl);
+        $data['jdbc_utilisateur'] = $data['jdbc_driver'] === 'sqlite'
+            ? trim((string) ($input['jdbc_utilisateur'] ?? ''))
+            : fluxRequiredText($input, 'jdbc_utilisateur', 'L’utilisateur JDBC', 255);
         $data['jdbc_mot_de_passe'] = $encryptedPassword !== '' ? $encryptedPassword : null;
         $data['requete_sql'] = fluxValidateSelectQuery((string) ($input['requete_sql'] ?? ''));
     }

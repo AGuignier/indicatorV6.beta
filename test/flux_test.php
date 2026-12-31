@@ -143,8 +143,45 @@ fluxTestCase('Validation SQL et chiffrement du mot de passe', static function ()
     ], null);
     fluxTestTrue($data['jdbc_mot_de_passe'] !== 'secret');
     fluxTestSame('secret', fluxDecryptSecret($data['jdbc_mot_de_passe']));
+    fluxTestSame('postgresql', $data['jdbc_driver']);
     fluxTestSame(2, $data['jour_semaine']);
     fluxTestSame(null, $data['jour_mois']);
+});
+
+fluxTestCase('Drivers JDBC intégrés et détection', static function (): void {
+    foreach (fluxJdbcDriverDefinitions() as $key => $definition) {
+        if ($definition['jar'] !== null) {
+            fluxTestTrue(is_file(__DIR__ . '/../drivers/' . $definition['jar']), 'Driver absent : ' . $key);
+        }
+    }
+    fluxTestSame('mysql', fluxResolveJdbcDriverKey('auto', 'jdbc:mysql://localhost/indicator'));
+    fluxTestSame('sqlite', fluxResolveJdbcDriverKey('auto', 'jdbc:sqlite:/tmp/indicator.db'));
+    fluxTestSame('custom', fluxResolveJdbcDriverKey('auto', 'jdbc:oracle:thin:@localhost:1521/indicator'));
+    fluxTestThrows(static fn() => fluxResolveJdbcDriverKey('mysql', 'jdbc:postgresql://localhost/indicator'));
+
+    $classpath = fluxJdbcClasspath(['jdbc_driver' => 'mysql', 'jdbc_url' => 'jdbc:mysql://localhost/indicator']);
+    fluxTestTrue(str_ends_with($classpath, 'mysql-connector-j-8.4.0.jar'));
+    putenv('FLUX_JDBC_CLASSPATH=/tmp/custom.jar');
+    $classpath = fluxJdbcClasspath(['jdbc_driver' => 'mysql', 'jdbc_url' => 'jdbc:mysql://localhost/indicator']);
+    fluxTestTrue(str_starts_with($classpath, '/tmp/custom.jar' . PATH_SEPARATOR));
+    putenv('FLUX_JDBC_CLASSPATH');
+    fluxTestThrows(static fn() => fluxJdbcClasspath(['jdbc_driver' => 'custom', 'jdbc_url' => 'jdbc:oracle:thin:@localhost']), RuntimeException::class);
+});
+
+fluxTestCase('SQLite sans utilisateur', static function (): void {
+    $data = fluxValidateFluxInput([
+        'nom' => 'Flux SQLite',
+        'type' => 'sql',
+        'jdbc_driver' => 'sqlite',
+        'jdbc_url' => 'jdbc:sqlite:/tmp/indicator.db',
+        'jdbc_utilisateur' => '',
+        'jdbc_mot_de_passe' => '',
+        'requete_sql' => 'SELECT 1',
+        'frequence' => 'jour',
+        'heure_collecte' => '02:00',
+    ], null);
+    fluxTestSame('sqlite', $data['jdbc_driver']);
+    fluxTestSame('', $data['jdbc_utilisateur']);
 });
 
 fluxTestCase('Confirmation obligatoire du changement de type', static function (): void {
@@ -154,6 +191,7 @@ fluxTestCase('Confirmation obligatoire du changement de type', static function (
     $input['type_change_confirme'] = '1';
     $data = fluxValidateFluxInput($input, $existing);
     fluxTestSame('manuel', $data['type']);
+    fluxTestSame('auto', $data['jdbc_driver']);
     fluxTestSame(null, $data['frequence']);
 });
 

@@ -81,7 +81,7 @@ Chaque occurrence est enregistrée dans `flux_versions` avec le contenu source, 
 
 ### Installation MySQL
 
-Importer `sql/create_flux.sql` dans la base `indicator`. La migration crée les tables `flux` et `flux_versions` ; la suppression d’un flux supprime ses versions par cascade.
+Pour une nouvelle installation, importer `sql/create_flux.sql` dans la base `indicator`. La migration crée les tables `flux` et `flux_versions` ; la suppression d’un flux supprime ses versions par cascade. Sur une installation existante qui ne contient pas encore la colonne `jdbc_driver`, importer une fois `sql/add_flux_jdbc_driver.sql`.
 
 ### Configuration des secrets et du fuseau horaire
 
@@ -101,17 +101,13 @@ Installer et activer l’extension PHP `ssh2`. Le formulaire demande l’hôte, 
 
 ### Collecte JDBC
 
-Installer Java 11 ou supérieur et le driver JDBC de la base cible. Ces éléments sont nécessaires dès la création du flux SQL, pas seulement pour le cron. Définir `FLUX_JDBC_CLASSPATH` avec le chemin du driver dans l’environnement Apache et CLI, par exemple :
+Installer un **JDK** 11 ou supérieur. Les drivers MySQL, MariaDB, PostgreSQL, SQL Server et SQLite sont inclus dans `drivers/` et sélectionnables dans le formulaire ; `FLUX_JDBC_CLASSPATH` n’est pas nécessaire pour eux. Les versions, licences et empreintes SHA-256 sont documentées dans `drivers/README.md`.
 
-```bash
-FLUX_JDBC_CLASSPATH=/opt/indicator/drivers/postgresql.jar
-FLUX_JAVA_BIN=/usr/bin/java
-FLUX_JDBC_TIMEOUT=60
-```
+`FLUX_JAVA_BIN` permet de préciser `java.exe` si Java n’est pas dans le PATH, et `FLUX_JDBC_TIMEOUT` limite la durée de la requête. `FLUX_JDBC_CLASSPATH` reste utilisé pour le choix **Driver personnalisé** ou pour ajouter des libraries supplémentaires.
 
-`lib/FluxJdbcCollector.java` est lancé par PHP en mode source Java. La connexion est en lecture seule, la requête est limitée à 10 000 lignes et seul un `SELECT` ou `WITH` sans instruction de modification est accepté. Le mot de passe est transmis au processus Java par son environnement, jamais dans les arguments de la commande.
+`lib/FluxJdbcCollector.java` est lancé par PHP en mode source Java. La connexion est en lecture seule, y compris avec la configuration spécifique à SQLite, la requête est limitée à 10 000 lignes et seul un `SELECT` ou `WITH` sans instruction de modification est accepté. Le mot de passe est transmis au processus Java par son environnement, jamais dans les arguments de la commande.
 
-Sous XAMPP Windows, installer un **JDK** 11 ou supérieur et **MySQL Connector/J**, puis ajouter dans `httpd.conf` les chemins réellement installés, par exemple `SetEnv FLUX_JAVA_BIN "C:\Program Files\Java\jdk-21\bin\java.exe"` et `SetEnv FLUX_JDBC_CLASSPATH "C:\xampp\drivers\mysql-connector-j.jar"`, avant de redémarrer Apache. Le bouton **Collecter** de la carte permet de relancer la collecte sur un flux existant, notamment pour créer sa version 1 après correction de la configuration.
+Sous XAMPP Windows, ajouter si nécessaire `SetEnv FLUX_JAVA_BIN "C:\Program Files\Java\jdk-21\bin\java.exe"` dans `httpd.conf` avec le chemin réel du JDK, puis redémarrer Apache. Le bouton **Collecter** de la carte permet de relancer la collecte sur un flux existant, notamment pour créer sa version 1 après correction de la configuration.
 
 ### Planification
 

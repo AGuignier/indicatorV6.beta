@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.jar binary
+drivers/licenses/** -text whitespace=-trailing-space,-blank-at-eof

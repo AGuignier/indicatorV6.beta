@@ -16,6 +16,9 @@
         const referenceMonth = document.getElementById('referenceMonthField');
         const confirmation = document.getElementById('type_change_confirme');
         const sftpPassword = document.getElementById('sftp_mot_de_passe');
+        const jdbcDriver = document.getElementById('jdbc_driver');
+        const jdbcUrl = document.getElementById('jdbc_url');
+        const jdbcUser = document.getElementById('jdbc_utilisateur');
         const initialType = config.initialType ?? '';
         let previousType = initialType;
 
@@ -29,6 +32,24 @@
             container.querySelectorAll('input, select, textarea').forEach(field => {
                 field.disabled = !visible || !enabled;
             });
+        }
+
+        function updateDriver(changeUrl) {
+            const option = jdbcDriver.selectedOptions[0];
+            const prefix = option.dataset.prefix || '';
+            jdbcUrl.placeholder = option.dataset.placeholder || 'jdbc:...';
+            jdbcUser.required = selectedType() === 'sql' && jdbcDriver.value !== 'sqlite';
+
+            if (!changeUrl || !prefix) {
+                return;
+            }
+            const currentPrefix = Array.from(jdbcDriver.options)
+                .map(candidate => candidate.dataset.prefix || '')
+                .find(candidate => candidate && jdbcUrl.value.startsWith(candidate));
+            if (jdbcUrl.value === '' || currentPrefix) {
+                const suffix = currentPrefix ? jdbcUrl.value.substring(currentPrefix.length) : '';
+                jdbcUrl.value = prefix + suffix;
+            }
         }
 
         function updateSchedule() {
@@ -53,6 +74,7 @@
             if (sftpPassword) {
                 sftpPassword.required = type === 'sftp' && !(initialType === 'sftp' && config.hasSftpPassword);
             }
+            updateDriver(false);
             updateSchedule();
         }
 
@@ -84,6 +106,7 @@
             });
         });
 
+        jdbcDriver.addEventListener('change', () => updateDriver(true));
         frequency.addEventListener('change', updateSchedule);
         form.addEventListener('submit', event => {
             if (config.edit && selectedType() !== initialType && confirmation.value !== '1') {
