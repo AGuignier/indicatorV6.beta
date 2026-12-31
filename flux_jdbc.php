@@ -81,7 +81,6 @@ function fluxRunJdbcQuery(array $flux): array
     if (!is_array($decoded) || !isset($decoded['colonnes'], $decoded['lignes'])
         || !is_array($decoded['colonnes']) || !is_array($decoded['lignes'])) {
         $message = 'La réponse du collecteur JDBC est invalide : ' . json_last_error_msg() . '.';
-        error_log($message);
         throw new RuntimeException($message);
     }
     $parsed = fluxNormalizeTable($decoded['colonnes'], $decoded['lignes']);

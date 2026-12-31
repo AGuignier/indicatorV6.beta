@@ -77,6 +77,7 @@ function fluxCollectNow(int $fluxId, int $userId): array
     } catch (Throwable $error) {
         $status = 'erreur';
         $errorMessage = fluxSafeError($error, $secrets);
+        error_log('Collecte du flux #' . $fluxId . ' impossible : ' . $errorMessage);
     }
 
     $update = database()->prepare(
@@ -136,6 +137,7 @@ function fluxCollectDue(): array
         } catch (Throwable $error) {
             $status = 'erreur';
             $errorMessage = fluxSafeError($error, $secrets);
+            error_log('Collecte planifiée du flux #' . $flux['id'] . ' impossible : ' . $errorMessage);
         }
 
         try {
@@ -145,6 +147,7 @@ function fluxCollectDue(): array
             $nextValue = null;
             $status = 'erreur';
             $errorMessage = fluxSafeError($error, $secrets);
+            error_log('Collecte planifiée du flux #' . $flux['id'] . ' impossible : ' . $errorMessage);
         }
 
         $update = database()->prepare(
