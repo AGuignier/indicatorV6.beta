@@ -29,6 +29,22 @@
             margin-bottom: 30px;
         }
 
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 8px 14px;
+            border: 1px solid #3498db;
+            border-radius: var(--border-radius);
+            color: #3498db;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background-color: #eaf4fb;
+        }
+
         .container {
             max-width: 1000px;
             margin: 0 auto;
@@ -113,6 +129,7 @@
         .file-inline {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 10px;
             margin-top: 8px;
         }
@@ -137,6 +154,25 @@
 
         .file-inline-btn:hover {
             background-color: #eafaf1;
+        }
+
+        .flux-inline-select {
+            width: auto;
+            max-width: 280px;
+            padding: 6px 12px;
+            border: 1px solid #3498db;
+            border-radius: var(--border-radius);
+            background-color: #ffffff;
+            color: #3498db;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .flux-inline-status {
+            flex-basis: 100%;
+            color: #666666;
+            font-size: 0.8rem;
         }
 
         .import-popup {
@@ -248,6 +284,7 @@
     </style>
 </head>
 <body>
+    <a class="back-button" href="mesgraphes.php">← Retour</a>
     <div class="container">
         <h1>Outil d'Analyse de Données</h1>
 
@@ -280,6 +317,11 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
                         <span class="file-inline-text">ou charger fichier</span>
                         <label for="data_file" class="file-inline-btn">Charger fichier</label>
                         <input type="file" id="data_file" accept=".txt,.csv,.tsv,.tab,.json,.md" style="position: absolute; left: -9999px;">
+                        <span class="file-inline-text">ou récupérer un flux</span>
+                        <select id="flux_source" class="flux-inline-select" aria-label="Récupérer un flux">
+                            <option value="">Choisir un flux…</option>
+                        </select>
+                        <span id="flux_status" class="flux-inline-status" role="status" aria-live="polite"></span>
                     </div>
                 </div>
             
@@ -386,6 +428,71 @@ machine de cerclage	APIA-6	0304 - Actions suite à contrôle réglementaire
             };
             reader.readAsText(file, 'UTF-8');
         });
+
+        const fluxSource = document.getElementById('flux_source');
+        const fluxStatus = document.getElementById('flux_status');
+
+        async function fetchFluxJson(url) {
+            const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const result = await response.json().catch(function () { return null; });
+            if (!response.ok || !result || !result.success) {
+                const message = result && result.message ? result.message : 'Erreur HTTP ' + response.status + '.';
+                throw new Error(message);
+            }
+            return result;
+        }
+
+        async function loadFluxOptions() {
+            fluxSource.disabled = true;
+            try {
+                const result = await fetchFluxJson('get_flux.php');
+                const flows = result.flux || [];
+                const typeLabels = { manuel: 'Manuel', sftp: 'SFTP', sql: 'SQL' };
+                flows.forEach(function (flux) {
+                    const count = Number(flux.nb_versions) || 0;
+                    const option = document.createElement('option');
+                    option.value = String(flux.id);
+                    option.textContent = flux.nom + ' · ' + (typeLabels[flux.type] || flux.type)
+                        + ' · ' + count + ' version' + (count > 1 ? 's' : '') + (count === 0 ? ' — aucune version' : '');
+                    option.disabled = count === 0;
+                    fluxSource.appendChild(option);
+                });
+                if (flows.length === 0) {
+                    fluxStatus.textContent = 'Aucun flux disponible dans le module Flux.';
+                }
+            } catch (error) {
+                fluxStatus.textContent = error.message;
+            } finally {
+                fluxSource.disabled = false;
+            }
+        }
+
+        fluxSource.addEventListener('change', async function () {
+            const fluxId = this.value;
+            if (!fluxId) {
+                fluxStatus.textContent = '';
+                return;
+            }
+
+            this.disabled = true;
+            fluxStatus.textContent = 'Chargement de la dernière version…';
+            try {
+                const result = await fetchFluxJson('get_flux_latest_data.php?id=' + encodeURIComponent(fluxId));
+                const dataField = document.getElementById('data');
+                dataField.value = result.data;
+                dataField.dispatchEvent(new Event('input', { bubbles: true }));
+                dataField.dispatchEvent(new Event('change', { bubbles: true }));
+                showImportPopup(Number(result.nombre_lignes) || 0);
+                fluxStatus.textContent = result.nom_flux + ' · version ' + result.version + ' chargée dans les données.';
+            } catch (error) {
+                fluxStatus.textContent = error.message;
+            } finally {
+                this.disabled = false;
+                this.value = '';
+            }
+        });
+
+        loadFluxOptions();
 
         const progressPanel = document.getElementById('progressPanel');
         const progressSteps = document.getElementById('progressSteps');

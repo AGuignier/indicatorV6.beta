@@ -289,3 +289,47 @@ function fluxJsonEncode($value): string
 
     return $json;
 }
+
+function fluxRowsToTsv(array $columns, array $rows): string
+{
+    $stream = fopen('php://temp', 'r+');
+    if ($stream === false) {
+        throw new RuntimeException('Impossible de créer le flux TSV.');
+    }
+
+    try {
+        if (fputcsv($stream, array_values($columns), "\t", '"', '\\') === false) {
+            throw new RuntimeException('Impossible d’écrire les colonnes TSV.');
+        }
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                throw new InvalidArgumentException('Ligne de données invalide.');
+            }
+            $values = [];
+            foreach ($columns as $column) {
+                $value = $row[$column] ?? null;
+                if ($value === null) {
+                    $values[] = '';
+                } elseif (is_bool($value)) {
+                    $values[] = $value ? 'true' : 'false';
+                } elseif (is_array($value) || is_object($value)) {
+                    $values[] = fluxJsonEncode($value);
+                } else {
+                    $values[] = (string) $value;
+                }
+            }
+            if (fputcsv($stream, $values, "\t", '"', '\\') === false) {
+                throw new RuntimeException('Impossible d’écrire une ligne TSV.');
+            }
+        }
+        rewind($stream);
+        $content = stream_get_contents($stream);
+        if (!is_string($content)) {
+            throw new RuntimeException('Impossible de lire le flux TSV.');
+        }
+
+        return $content;
+    } finally {
+        fclose($stream);
+    }
+}

@@ -64,6 +64,24 @@ fluxTestCase('Table JSON associative conservant le mapping des colonnes', static
     fluxTestSame(['Nom' => 'A', 'Valeur' => 2], $parsed['lignes'][0]);
 });
 
+fluxTestCase('Conversion des versions en TSV', static function (): void {
+    $tsv = fluxRowsToTsv(['nom', 'valeur', 'actif', 'vide'], [
+        ['nom' => 'Café', 'valeur' => "A\tB", 'actif' => true, 'vide' => null],
+        ['nom' => 'Ligne "2"', 'valeur' => 12.5, 'actif' => false, 'vide' => 'X'],
+    ]);
+    $lines = explode("\n", trim($tsv));
+    fluxTestSame("nom\tvaleur\tactif\tvide", $lines[0]);
+    $first = str_getcsv($lines[1], "\t", '"', '\\');
+    fluxTestSame('Café', $first[0]);
+    fluxTestSame("A\tB", $first[1]);
+    fluxTestSame('true', $first[2]);
+    fluxTestSame('', $first[3]);
+    $second = str_getcsv($lines[2], "\t", '"', '\\');
+    fluxTestSame('Ligne "2"', $second[0]);
+    fluxTestSame('12.5', $second[1]);
+    fluxTestSame('false', $second[2]);
+});
+
 fluxTestCase('Format de fichier refusé', static function (): void {
     fluxTestThrows(static fn() => fluxParseContent('col1,col2\n1,2', 'ventes.xlsx'));
 });

@@ -77,7 +77,7 @@ Le module **Flux** crée des sources de données réutilisables pour les graphiq
 - fichier distant collecté en SFTP ;
 - résultat d’une requête SQL `SELECT` exécutée par JDBC.
 
-Chaque occurrence est enregistrée dans `flux_versions` avec le contenu source, les colonnes normalisées, les lignes JSON, le nombre de lignes et la date de collecte. À la création d’un flux SQL, la requête JDBC est exécutée immédiatement pour créer la version 1 ; en cas d’échec, le flux est conservé avec son erreur de collecte. Les flux manuels peuvent recevoir une version depuis le formulaire ou depuis la popup **Versions**. La popup de données affiche jusqu’à 500 lignes. Les imports sont limités à 5 Mo et 10 000 lignes.
+Chaque occurrence est enregistrée dans `flux_versions` avec le contenu source, les colonnes normalisées, les lignes JSON, le nombre de lignes et la date de collecte. À la création d’un flux SQL, la requête JDBC est exécutée immédiatement pour créer la version 1 ; en cas d’échec, le flux est conservé avec son erreur de collecte. Les flux manuels peuvent recevoir une version depuis le formulaire ou depuis la popup **Versions**. La popup de données affiche jusqu’à 500 lignes. Les imports sont limités à 5 Mo et 10 000 lignes. Dans `creer.html`, le sélecteur **Récupérer un flux** charge la dernière version du flux choisi dans le champ **Données**, convertie en TSV pour `traitement.php`.
 
 ### Installation MySQL
 
