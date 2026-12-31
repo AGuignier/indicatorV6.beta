@@ -67,7 +67,6 @@ try {
                     </form>
                 </div>
             </div>
-            <p><strong>Demande :</strong> <?= analyseEscape((string) $analysis['question']) ?></p>
             <div class="analysis-content"><?= $contentHtml ?></div>
         </article>
 

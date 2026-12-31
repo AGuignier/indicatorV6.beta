@@ -58,6 +58,29 @@ analyseTestCase('Balises inconnues déballées et HTML vide refusé', static fun
     analyseTestThrows(static fn() => analyseSanitizeHtml('<script>alert(1)</script>'));
 });
 
+analyseTestCase('Markup converti en HTML avec sauts de ligne et tableau', static function (): void {
+    $html = analyseSanitizeHtml("**Demande :** Donne les causes\n\n## Résultats\nPremière ligne\nDeuxième **importante**\n\n| Cause | Total |\n|---|---:|\n| **A** | 2 |\n| B | 1 |");
+    analyseTestTrue(!str_contains($html, 'Demande'), 'Demande Markup conservée');
+    analyseTestTrue(!str_contains($html, '##'), 'Titre Markup conservé');
+    analyseTestTrue(str_contains($html, '<h2>Résultats</h2>'), 'Titre HTML absent');
+    analyseTestTrue(str_contains($html, '<p>Première ligne<br>Deuxième <strong>importante</strong></p>'), 'Saut de ligne ou gras absent');
+    analyseTestTrue(str_contains($html, '<table><thead><tr><th>Cause</th><th>Total</th></tr></thead><tbody>'), 'Tableau HTML absent');
+    analyseTestTrue(str_contains($html, '<tr><td><strong>A</strong></td><td>2</td></tr><tr><td>B</td><td>1</td></tr>'), 'Lignes du tableau absentes');
+    analyseTestSame($html, analyseSanitizeHtml($html), 'Conversion HTML non idempotente');
+});
+
+analyseTestCase('Demande supprimée et listes Markup converties', static function (): void {
+    $html = analyseSanitizeHtml("### Demande initiale\nNe pas afficher\n\n### Analyse\n1. Premier\n2. Second\n\n> Attention\n> à la limite");
+    analyseTestTrue(!str_contains($html, 'Demande'), 'Titre de demande conservé');
+    analyseTestTrue(!str_contains($html, 'Ne pas afficher'), 'Contenu de la demande conservé');
+    analyseTestTrue(str_contains($html, '<h3>Analyse</h3>'), 'Titre d’analyse absent');
+    analyseTestTrue(str_contains($html, '<ol><li>Premier</li><li>Second</li></ol>'), 'Liste ordonnée absente');
+    analyseTestTrue(str_contains($html, '<blockquote><p>Attention<br>à la limite</p></blockquote>'), 'Citation absente');
+
+    $html = analyseSanitizeHtml('<h2>Question</h2><p>Ne pas afficher non plus</p><p>Résultat conservé</p>');
+    analyseTestSame('<p>Résultat conservé</p>', $html);
+});
+
 analyseTestCase('Validation des champs analyse', static function (): void {
     $valid = analyseValidateInput(['nom' => 'Analyse', 'question' => 'Question', 'donnees' => "a;b\n1;2"]);
     analyseTestSame('Analyse', $valid['nom']);
@@ -81,6 +104,7 @@ analyseTestCase('Double appel Mistral orienté analyse HTML', static function ()
     analyseTestTrue(str_contains($prompts[0], 'Donne les 5 premières causes'), 'Question absente du prompt SQL');
     analyseTestTrue(str_contains($prompts[1], 'fragment HTML'), 'Prompt final ne demande pas de HTML');
     analyseTestTrue(str_contains($prompts[1], 'Ne produis surtout pas un graphique'), 'Prompt final autorise un graphique');
+    analyseTestTrue(str_contains($prompts[1], 'Ne répète ni la demande initiale'), 'Prompt final demande de répéter la demande');
     analyseTestTrue(str_contains($result['resultats'], '"total":"2"') || str_contains($result['resultats'], '"total":2'), 'Résultats SQL absents');
     analyseTestTrue(!str_contains($result['contenu_html'], '<script'), 'HTML final non assaini');
 });

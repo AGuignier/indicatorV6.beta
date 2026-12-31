@@ -124,6 +124,7 @@ function analyseGenerateAnalysis(string $data, string $question, ?callable $mist
         . "Requête exécutée : " . $sql . "\n"
         . "Résultats (JSON) : " . $valuesJson . "\n"
         . "Produis une analyse rédigée et directement exploitable dans un rapport ou une présentation : dégage les chiffres importants, les classements, les tendances et les points d’attention demandés. Ne invente aucune valeur absente des résultats et signale les limites si nécessaire.\n"
+        . "Ne répète ni la demande initiale ni la requête SQL dans le résultat.\n"
         . "Ne produis surtout pas un graphique : aucun canvas, SVG, JavaScript, script, iframe ou code de visualisation.\n"
         . "Réponds uniquement avec un fragment HTML, sans balise html, head ou body et sans markdown. Utilise uniquement des titres h1/h2/h3, paragraphes, listes, citations et tableaux simples avec leurs lignes et cellules. N’utilise aucun style ni attribut événement.";
 
