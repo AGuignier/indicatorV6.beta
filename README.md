@@ -77,7 +77,7 @@ Le module **Flux** crée des sources de données réutilisables pour les graphiq
 - fichier distant collecté en SFTP ;
 - résultat d’une requête SQL `SELECT` exécutée par JDBC.
 
-Chaque occurrence est enregistrée dans `flux_versions` avec le contenu source, les colonnes normalisées, les lignes JSON, le nombre de lignes et la date de collecte. Les flux manuels peuvent recevoir une version depuis le formulaire ou depuis la popup **Versions**. La popup de données affiche jusqu’à 500 lignes. Les imports sont limités à 5 Mo et 10 000 lignes.
+Chaque occurrence est enregistrée dans `flux_versions` avec le contenu source, les colonnes normalisées, les lignes JSON, le nombre de lignes et la date de collecte. À la création d’un flux SQL, la requête JDBC est exécutée immédiatement pour créer la version 1 ; en cas d’échec, le flux est conservé avec son erreur de collecte. Les flux manuels peuvent recevoir une version depuis le formulaire ou depuis la popup **Versions**. La popup de données affiche jusqu’à 500 lignes. Les imports sont limités à 5 Mo et 10 000 lignes.
 
 ### Installation MySQL
 
@@ -85,7 +85,7 @@ Importer `sql/create_flux.sql` dans la base `indicator`. La migration crée les 
 
 ### Configuration des secrets et du fuseau horaire
 
-Les mots de passe SFTP et JDBC sont chiffrés avec AES-256-GCM avant écriture en base. Ils ne sont jamais renvoyés dans les pages ou les réponses JSON. Configurer une clé aléatoire de 32 octets encodée en base64 dans l’environnement Apache et CLI :
+Les mots de passe SFTP et JDBC sont chiffrés avec AES-256-GCM avant écriture en base. Ils ne sont jamais renvoyés dans les pages ou les réponses JSON. À la modification, le champ reste volontairement vide et affiche « Mot de passe enregistré et chiffré » : le laisser vide conserve le secret, tandis qu’une nouvelle valeur le remplace. Configurer une clé aléatoire de 32 octets encodée en base64 dans l’environnement Apache et CLI :
 
 ```bash
 php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
@@ -101,7 +101,7 @@ Installer et activer l’extension PHP `ssh2`. Le formulaire demande l’hôte, 
 
 ### Collecte JDBC
 
-Installer Java 11 ou supérieur et le driver JDBC de la base cible. Définir `FLUX_JDBC_CLASSPATH` avec le chemin du driver, par exemple :
+Installer Java 11 ou supérieur et le driver JDBC de la base cible. Ces éléments sont nécessaires dès la création du flux SQL, pas seulement pour le cron. Définir `FLUX_JDBC_CLASSPATH` avec le chemin du driver dans l’environnement Apache et CLI, par exemple :
 
 ```bash
 FLUX_JDBC_CLASSPATH=/opt/indicator/drivers/postgresql.jar

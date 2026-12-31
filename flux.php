@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/flux_repository.php';
 require_once __DIR__ . '/flux_validation.php';
+require_once __DIR__ . '/flux_collector.php';
 
 $userId = fluxRequirePageUser();
 $id = (int) ($_POST['id'] ?? $_GET['id'] ?? 0);
@@ -38,11 +39,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if ($data['type'] === 'manuel' && is_array($upload) && (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             $initialVersion = fluxReadUploadedFile($upload);
         }
-        fluxSaveFlux($userId, $existing ? (int) $existing['id'] : null, $data, $initialVersion);
-        fluxSetFlash(
-            'success',
-            ($existing ? 'Flux modifié.' : 'Flux créé.') . ($initialVersion !== null ? ' La version du fichier a été ajoutée.' : '')
-        );
+        $isCreation = $existing === null;
+        $savedId = fluxSaveFlux($userId, $existing ? (int) $existing['id'] : null, $data, $initialVersion);
+        $flashType = 'success';
+        $flashMessage = ($existing ? 'Flux modifié.' : 'Flux créé.') . ($initialVersion !== null ? ' La version du fichier a été ajoutée.' : '');
+
+        if ($isCreation && $data['type'] === 'sql') {
+            try {
+                $collection = fluxCollectNow($savedId, $userId);
+                if ($collection['success']) {
+                    $flashMessage = 'Flux créé avec la version ' . $collection['version'] . ' des données.';
+                } else {
+                    $flashType = 'error';
+                    $flashMessage = 'Flux créé, mais la version 1 n’a pas pu être créée : ' . $collection['message'];
+                }
+            } catch (Throwable $error) {
+                error_log($error->getMessage());
+                $flashType = 'error';
+                $flashMessage = 'Flux créé, mais la collecte initiale a échoué. Consultez le statut sur la carte du flux.';
+            }
+        }
+
+        fluxSetFlash($flashType, $flashMessage);
         header('Location: mesflux.php');
         exit();
     } catch (InvalidArgumentException | FluxNotFoundException | FluxConfigurationException $error) {
@@ -153,9 +171,9 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                 </div>
                 <div class="flux-field">
                     <label for="sftp_mot_de_passe">Mot de passe</label>
-                    <input id="sftp_mot_de_passe" type="password" name="sftp_mot_de_passe" autocomplete="new-password">
+                    <input id="sftp_mot_de_passe" type="password" name="sftp_mot_de_passe" autocomplete="new-password" placeholder="<?= $isEdit && $selectedType === 'sftp' && !empty($existing['sftp_mot_de_passe']) ? '••••••••' : '' ?>">
                     <?php if ($isEdit && $selectedType === 'sftp' && !empty($existing['sftp_mot_de_passe'])): ?>
-                        <small>Laisser vide pour conserver le mot de passe enregistré.</small>
+                        <small class="flux-password-saved">Mot de passe enregistré et chiffré. Laisser vide pour le conserver ou saisir une valeur pour le remplacer.</small>
                     <?php endif; ?>
                 </div>
                 <div class="flux-field">
@@ -177,9 +195,9 @@ $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendre
                     </div>
                     <div class="flux-field">
                         <label for="jdbc_mot_de_passe">Mot de passe</label>
-                        <input id="jdbc_mot_de_passe" type="password" name="jdbc_mot_de_passe" autocomplete="new-password">
+                        <input id="jdbc_mot_de_passe" type="password" name="jdbc_mot_de_passe" autocomplete="new-password" placeholder="<?= $isEdit && $selectedType === 'sql' && !empty($existing['jdbc_mot_de_passe']) ? '••••••••' : '' ?>">
                         <?php if ($isEdit && $selectedType === 'sql' && !empty($existing['jdbc_mot_de_passe'])): ?>
-                            <small>Laisser vide pour conserver le mot de passe enregistré.</small>
+                            <small class="flux-password-saved">Mot de passe enregistré et chiffré. Laisser vide pour le conserver ou saisir une valeur pour le remplacer.</small>
                         <?php endif; ?>
                     </div>
                 </div>

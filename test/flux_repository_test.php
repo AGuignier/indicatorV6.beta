@@ -40,7 +40,7 @@ try {
 
     putenv('FLUX_CREDENTIAL_KEY=' . base64_encode(str_repeat('i', 32)));
     putenv('APP_TIMEZONE=UTC');
-    $sql = fluxValidateFluxInput([
+    $sqlInput = [
         'nom' => 'Flux SQL test',
         'type' => 'sql',
         'jdbc_url' => 'jdbc:postgresql://localhost:5432/indicator',
@@ -49,11 +49,19 @@ try {
         'requete_sql' => 'SELECT date, montant FROM ventes',
         'frequence' => 'jour',
         'heure_collecte' => '02:00',
-    ], null);
+    ];
+    $sql = fluxValidateFluxInput($sqlInput, null);
     $sqlId = fluxSaveFlux($userId, null, $sql);
     $created[] = $sqlId;
-    fluxIntegrationSame(false, empty(fluxFindFlux($sqlId, $userId)['prochaine_collecte']), 'Échéance SQL absente');
-    fluxIntegrationSame('secret', fluxDecryptSecret(fluxFindFlux($sqlId, $userId)['jdbc_mot_de_passe']), 'Secret non retrouvé');
+    $storedSql = fluxFindFlux($sqlId, $userId);
+    fluxIntegrationSame(false, empty($storedSql['prochaine_collecte']), 'Échéance SQL absente');
+    fluxIntegrationSame('secret', fluxDecryptSecret($storedSql['jdbc_mot_de_passe']), 'Secret non retrouvé');
+
+    $sqlInput['jdbc_mot_de_passe'] = '';
+    $updatedSql = fluxValidateFluxInput($sqlInput, $storedSql);
+    fluxIntegrationSame($storedSql['jdbc_mot_de_passe'], $updatedSql['jdbc_mot_de_passe'], 'Mot de passe non conservé');
+    fluxSaveFlux($userId, $sqlId, $updatedSql);
+    fluxIntegrationSame('secret', fluxDecryptSecret(fluxFindFlux($sqlId, $userId)['jdbc_mot_de_passe']), 'Secret perdu après modification');
 
     $ownershipRefused = false;
     try {

@@ -47,6 +47,58 @@ function fluxCollectFlux(array $flux): array
     throw new InvalidArgumentException('Ce type de flux ne peut pas être collecté automatiquement.');
 }
 
+function fluxCollectNow(int $fluxId, int $userId): array
+{
+    $flux = fluxFindFlux($fluxId, $userId);
+    if (!in_array($flux['type'], ['sftp', 'sql'], true)) {
+        throw new InvalidArgumentException('Ce type de flux ne peut pas être collecté automatiquement.');
+    }
+
+    $secrets = [];
+    $status = 'succes';
+    $errorMessage = null;
+    $version = null;
+    try {
+        if (!empty($flux['sftp_mot_de_passe'])) {
+            $secrets[] = fluxDecryptSecret($flux['sftp_mot_de_passe']);
+        }
+        if (!empty($flux['jdbc_mot_de_passe'])) {
+            $secrets[] = fluxDecryptSecret($flux['jdbc_mot_de_passe']);
+        }
+        $collected = fluxCollectFlux($flux);
+        $version = fluxAddVersion(
+            $fluxId,
+            $userId,
+            (string) $flux['type'],
+            $collected['nom_fichier'],
+            $collected['donnees']['contenu'],
+            $collected['donnees']
+        );
+    } catch (Throwable $error) {
+        $status = 'erreur';
+        $errorMessage = fluxSafeError($error, $secrets);
+    }
+
+    $update = database()->prepare(
+        'UPDATE flux SET derniere_collecte = :derniere_collecte,
+         dernier_statut = :dernier_statut, derniere_erreur = :derniere_erreur
+         WHERE id = :id AND idutilisateur = :idutilisateur'
+    );
+    $update->execute([
+        'derniere_collecte' => fluxNow()->format('Y-m-d H:i:s'),
+        'dernier_statut' => $status,
+        'derniere_erreur' => $errorMessage,
+        'id' => $fluxId,
+        'idutilisateur' => $userId,
+    ]);
+
+    if ($status === 'erreur') {
+        return ['success' => false, 'message' => $errorMessage];
+    }
+
+    return ['success' => true, 'id' => $version['id'], 'version' => $version['version']];
+}
+
 function fluxCollectDue(): array
 {
     $now = fluxNow();
