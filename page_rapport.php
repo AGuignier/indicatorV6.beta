@@ -35,6 +35,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <link rel="stylesheet" href="style2.css">
     <link rel="stylesheet" href="assets/styles.css">
     <link rel="stylesheet" href="assets/reports.css">
+    <link rel="stylesheet" href="assets/analyses.css">
 </head>
 <body class="reports-page report-editor-page">
     <div class="sidebar">
@@ -47,6 +48,9 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                 <a class="back-button report-button secondary" href="Rapports.php">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour
                 </a>
+                <button type="button" id="insert-analysis" class="report-button secondary">
+                    <i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i> Insérer une analyse
+                </button>
                 <button type="button" id="save-report" class="save-button report-button">
                     <i class="fas fa-save" aria-hidden="true"></i> Enregistrer
                 </button>
@@ -165,6 +169,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <script src="assets/report-export.js"></script>
     <script type="module" src="assets/editor.js"></script>
     <script src="assets/report-graphs.js" defer></script>
+    <script src="assets/analysis-picker.js" defer></script>
+    <script src="assets/report-analyses.js" defer></script>
     <script src="assets/page_rapport.js" defer></script>
 </body>
 </html>

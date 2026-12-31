@@ -29,6 +29,7 @@ $user = [
     <!-- AJOUT DU TABLEAU DE BORD AU DÉBUT -->
     <li onclick="window.location.href='index.php'"><i class="fas fa-th-large"></i><span>Tableau de bord</span></li>
     <li onclick="window.location.href='mesgraphes.php'"><i class="fas fa-chart-line"></i><span>Mes graphes</span></li>
+    <li onclick="window.location.href='mesanalyse.php'"><i class="fas fa-magnifying-glass-chart"></i><span>Mes analyses</span></li>
     <!-- ICÔNE REMPLACÉE PAR DES SLIDES (POWERPOINT) -->
     <li onclick="window.location.href='presentations.php'"><i class="fas fa-file-powerpoint"></i><span>Mes présentations</span></li>
     <li onclick="window.location.href='Rapports.php'"><i class="fas fa-file-word"></i><span>Mes rapports</span></li>

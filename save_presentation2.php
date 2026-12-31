@@ -1,4 +1,5 @@
 <?php
+session_start();
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
@@ -33,6 +34,14 @@ try {
     $stmt->execute();
     $presentationId = $stmt->insert_id;
     $stmt->close();
+
+    $idUtilisateur = (int)($_SESSION['user_id'] ?? 0);
+    if ($idUtilisateur > 0) {
+        $stmt = $conn->prepare("INSERT IGNORE INTO utilisateur_presentation (id_utilisateur, id_presentation) VALUES (?, ?)");
+        $stmt->bind_param("ii", $idUtilisateur, $presentationId);
+        $stmt->execute();
+        $stmt->close();
+    }
 
     // 2. Slides — bind UNE fois avant la boucle (bind_param lie par référence)
     $stmt = $conn->prepare("INSERT INTO slides (idpresentation, idgraphe, titre, ordre, partie, commentaire) VALUES (?, ?, ?, ?, ?, ?)");

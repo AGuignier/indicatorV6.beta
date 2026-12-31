@@ -137,3 +137,40 @@ node --check assets/flux-form.js
 node --check assets/mesflux.js
 javac -d /tmp/flux-java-check lib/FluxJdbcCollector.java
 ```
+
+## Module Mes analyses
+
+L’entrée **Mes analyses**, placée sous **Mes graphes**, ouvre `mesanalyse.php`. Chaque carte permet de voir, modifier ou supprimer une analyse. Le formulaire `analyse.php` reprend le chargement d’un fichier ou d’un flux et demande une **analyse rédigée**, pas un graphique. Mistral génère d’abord une requête SQLite en lecture seule, puis un fragment HTML en français avec titres, paragraphes, listes et tableaux. Le HTML est assaini côté serveur avant enregistrement et avant chaque affichage.
+
+### Installation MySQL et PHP
+
+Sur une base existante, importer dans l’ordre :
+
+1. `sql/create_analyses.sql` pour créer la table `analyses` ;
+2. `sql/add_presentation_analyses.sql` une seule fois pour ajouter `id_analyse` et `contenu_html` aux slides et rétablir le prochain identifiant automatique de `slides`.
+
+Pour une installation vierge, `base_indicator.sql` contient déjà ces deux évolutions : ne pas rejouer la seconde migration sur cette base. Activer les extensions PHP `pdo_mysql`, `pdo_sqlite`, `dom`, `curl` et `mbstring`. Configurer `DB_HOST`, `DB_NAME`, `DB_USER` et `DB_PASS`, ainsi que les paramètres Mistral existants dans `init.php`, sans committer de clé API. Exécuter `composer install` pour les exports PowerPoint.
+
+### Insertion dans les rapports et présentations
+
+Dans `voir_analyse.php`, choisir un rapport puis cliquer sur **Enregistrer** dans l’éditeur après insertion. Le bouton **Insérer une analyse** de `page_rapport.php` ouvre également le sélecteur d’analyses. Le contenu est inséré dans Tiptap et nettoyé avec DOMPurify dans le navigateur.
+
+Pour une présentation, choisir une présentation associée à l’utilisateur ou créer une nouvelle présentation. L’analyse est enregistrée comme slide autonome avec une copie assainie de son HTML. La section **Analyses insérées** de `creerPresentation.php` permet de la voir ou de la supprimer ; l’enregistrement des slides graphiques la conserve. Si l’analyse source est supprimée, la copie déjà insérée reste disponible. `export_presentation.php` convertit ce fragment en texte structuré dans le PPTX, y compris sans page de garde, et vérifie la session et la propriété lorsqu’une analyse est présente.
+
+Les anciens endpoints de présentation sont conservés pour la compatibilité de leurs pages existantes. Les nouveaux endpoints `inserer_analyse_presentation.php`, `get_presentation_analyses.php` et `supprimer_analyse_presentation.php` exigent l’authentification, la propriété et un jeton CSRF pour les écritures. Les requêtes des analyses utilisent PDO avec des instructions préparées.
+
+### Vérifications
+
+Les tests Mistral utilisent un callable simulé : ils ne consomment pas l’API et ne nécessitent aucune clé. Le test d’intégration est refusé sauf si `ANALYSE_TEST_DATABASE=1` et si `DB_NAME` se termine par `_test` ; importer les migrations dans cette base jetable avant de le lancer.
+
+```bash
+php test/analyse_test.php
+ANALYSE_TEST_DATABASE=1 DB_NAME=indicator_analyse_test DB_USER=votre_utilisateur DB_PASS=votre_mot_de_passe php test/analyse_repository_test.php
+php -l analyse.php
+php -l traitement_analyse.php
+php -l presentation_repository.php
+php -l export_presentation.php
+node --check assets/analyse-form.js
+node --check assets/presentation-analyses.js
+node --check assets/report-analyses.js
+```

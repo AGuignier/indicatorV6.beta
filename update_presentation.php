@@ -86,8 +86,14 @@ try {
     // 2. Supprimer TOUTES les anciennes pages de garde de cette présentation
     $conn->query("DELETE FROM page_garde WHERE id_presentation = $presentationId");
 
-    // 3. Supprimer TOUS les anciens slides de cette présentation
-    $conn->query("DELETE FROM slides WHERE idpresentation = $presentationId");
+    $hasAnalysisColumn = $conn->query("SHOW COLUMNS FROM slides LIKE 'id_analyse'")->num_rows > 0;
+    $deleteSlidesSql = $hasAnalysisColumn
+        ? "DELETE FROM slides WHERE idpresentation = ? AND id_analyse IS NULL"
+        : "DELETE FROM slides WHERE idpresentation = ?";
+    $stmt = $conn->prepare($deleteSlidesSql);
+    $stmt->bind_param("i", $presentationId);
+    $stmt->execute();
+    $stmt->close();
 
 
     // 4. Insérer les nouvelles pages de garde et slides

@@ -6,7 +6,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 require_once 'db_connect.php';
 
-$presentationId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$presentationId = isset($_GET['id']) ? (int)$_GET['id'] : (int)($_GET['presentationId'] ?? 0);
 
 if ($presentationId <= 0) {
     http_response_code(400);
@@ -50,11 +50,14 @@ try {
     $stmt->close();
 
     // 3. Récupérer les slides (avec le lien image du graphe associé s'il y en a un)
+    $hasAnalysisColumn = $conn->query("SHOW COLUMNS FROM slides LIKE 'id_analyse'")->num_rows > 0;
+    $analysisFilter = $hasAnalysisColumn ? "AND s.id_analyse IS NULL" : "";
     $stmt = $conn->prepare("
         SELECT s.idgraphe, s.titre, s.ordre, s.partie, s.commentaire, g.lien_imagegraph 
         FROM slides s 
         LEFT JOIN graphes g ON s.idgraphe = g.id 
         WHERE s.idpresentation = ? 
+        $analysisFilter
         ORDER BY s.partie ASC, s.ordre ASC
     ");
     $stmt->bind_param("i", $presentationId);
